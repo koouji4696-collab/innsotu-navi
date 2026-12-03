@@ -221,6 +221,59 @@ textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:
 .pl-it .pbtns{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .pl-it .pbtns .btn{min-height:44px;font-size:14px;padding:0 10px;flex:1 1 0;white-space:nowrap}
 .maplink{margin-top:8px;min-height:44px;font-size:14px;padding:0 12px}
+/* 指さし会話 */
+.scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.scn-b{display:grid;justify-items:center;align-content:center;gap:2px;padding:8px 2px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;text-align:center}
+.scn-b .ei{font-size:24px;line-height:1.1}
+.scn-b[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--on-sea)}
+.scnh{font-size:22px;margin:16px 0 4px;display:flex;align-items:center;gap:8px;line-height:1.2}
+.scnh span{font-size:28px}
+.bld{margin-top:10px}
+.bh{font-weight:700;font-size:15px;margin:16px 0 6px;color:var(--sea)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tchip{display:inline-flex;align-items:center;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:14px;cursor:pointer}
+span.tchip{cursor:default}
+.tchip[aria-pressed=true]{background:var(--ochre);border-color:var(--ochre);color:var(--on-ochre)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.tile{display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 4px 8px;min-height:112px;border-radius:14px;border:1px solid var(--line);background:var(--sand);text-align:center;cursor:pointer;line-height:1.25}
+.tile .pic{font-size:30px;line-height:1.15;min-height:40px;display:grid;place-items:center;color:var(--ink)}
+.numpic{font:700 28px/1 Lexend,sans-serif;color:var(--sea)}
+.tile .te{font-family:Lexend,sans-serif;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.tile .tj{font-size:12px;font-weight:700}
+.tile .tk{font-size:11px;color:var(--sub)}
+.tile .tn{font-size:11px;font-weight:700;color:var(--ochre);line-height:1.3}
+.tile.sel{border-color:var(--ochre);box-shadow:0 0 0 3px var(--ochre);background:var(--card)}
+.ansbox{margin-top:22px;border:2px dashed var(--sea);border-radius:16px;padding:2px 12px 14px}
+.atiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0 12px}
+.atile{display:grid;gap:2px;align-content:start;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;min-height:64px;cursor:pointer}
+.atile .ae{font-family:Lexend,sans-serif;font-weight:600;font-size:16px;line-height:1.25}
+.atile .aj{font-size:13px;color:var(--sub)}
+.atile.sel{border-color:var(--ochre);background:var(--ochre-soft)}
+.numrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.numrow .search{margin:0;flex:1 1 180px}
+.sbar{position:fixed;left:0;right:0;bottom:calc(59px + env(safe-area-inset-bottom));z-index:25;padding:0 10px 8px;pointer-events:none}
+.sbin{pointer-events:auto;max-width:740px;margin:0 auto;background:var(--board);color:#fff;border-radius:16px;padding:8px 8px 8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sbpic{font-size:28px;line-height:1;color:#fff}
+.sbpic svg{width:24px;height:36px}
+.sbpic .numpic{color:#fff;font-size:22px}
+.sbsay{background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:4px;min-height:44px;display:grid;align-content:center}
+.sbe{font-family:Lexend,sans-serif;font-weight:600;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.sbj{font-size:13px;opacity:.85}
+.sbin .icon{background:rgba(255,255,255,.16);color:#fff}
+.sbin .icon.on{color:#ffb48f}
+body:not([data-view=phrases]) .sbar{display:none}
+body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+.ansfs .ansq{display:grid;gap:4px;margin-bottom:8px}
+.ansfs .ansq b{font-size:clamp(26px,7vw,40px);line-height:1.2;color:#0a5d8c}
+.ansfs .ansq span{font-size:15px;color:#555}
+.ansfs .atile{background:#fff;border-color:#ccc;color:#111}
+.ansfs .atile .ae{font-size:clamp(18px,5vw,24px)}
+.ansfs .atile .aj{color:#666}
+.ansfs .atile.sel{border-color:#c2401a;background:#fcebe4}
+.anspick{font-size:20px;font-weight:700;min-height:1.6em;color:#c2401a;margin:6px 0}
+.bigpic{font-size:72px;line-height:1;color:#111}
+.bigpic svg{width:80px;height:120px}
+.bigpic .numpic{font-size:72px}
 /* overlays */
 .fs{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
 .fs.on{display:flex}
@@ -323,14 +376,14 @@ textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:
 
 <!-- 会話 -->
 <section id="v-phrases" hidden>
-  <h1 class="vt">英語をタップすると読み上げます</h1>
+  <h1 class="vt">指さし会話</h1>
   <div class="toolbar">
     <div class="seg" role="group" aria-label="読み上げの速さ"><button type="button" data-speed="0" aria-pressed="true">ふつう</button><button type="button" data-speed="1" aria-pressed="false">ゆっくり</button></div>
     <span class="hint" id="voiceName"></span>
   </div>
   <p class="hint">音が出ない時は、iPhoneの消音（マナーモード）を解除して音量を上げてください。</p>
   <input type="search" class="search" id="phq" placeholder="日本語か英語で探す（例：トイレ、熱）" aria-label="フレーズを検索">
-  <div class="chips" id="catChips" aria-label="場面を選ぶ"></div>
+  <div class="scenes" id="scenes" aria-label="場面を選ぶ"></div>
   <div id="phList"></div>
 </section>
 
@@ -443,8 +496,16 @@ textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:
 
 <nav class="tabs" aria-label="画面の切り替え"><div class="in" id="tabs"></div></nav>
 
+<div class="sbar" id="sbar" hidden><div class="sbin"><div class="sbpic" id="sbPic"></div><button class="sbsay" id="sbSay" type="button"><span class="sbe" id="sbEn"></span><span class="sbj" id="sbJa"></span></button><button class="icon" id="sbShow" type="button" aria-label="大きくして相手に見せる"></button><button class="icon" id="sbFav" type="button" aria-label="保存"></button></div></div>
+
+<div class="fs ansfs" id="ansFs" role="dialog" aria-modal="true" aria-label="答えを指さしてもらう">
+  <div class="fsbody"><div class="ansq"><b class="en">Please point to your answer.</b><span>答えを指でさしてもらってください</span></div><div class="atiles" id="ansTiles"></div></div>
+  <div class="anspick" id="ansPick" aria-live="polite"></div>
+  <div class="fbtns"><button class="btn big" id="ansClose" type="button">閉じる</button></div>
+</div>
+
 <div class="fs" id="fs" role="dialog" aria-modal="true" aria-label="相手に見せる">
-  <div class="fsbody"><div class="bigen" id="fsEn"></div><div class="bigja" id="fsJa"></div></div>
+  <div class="fsbody"><div class="bigpic" id="fsPic"></div><div class="bigen" id="fsEn"></div><div class="bigja" id="fsJa"></div></div>
   <div class="fbtns"><button class="btn pri big" id="fsSay" type="button"></button><button class="btn big" id="fsClose" type="button">閉じる</button></div>
 </div>
 
@@ -594,7 +655,6 @@ function pickDay(){const st=state();selDay=st.done?5:st.cur?st.cur.di:st.next?st
 function fx(){const r=parseFloat($('#rate').value)||S.rate||108;S.rate=r;saveS();const a=parseFloat($('#aud').value)||0,j=parseFloat($('#jpy').value)||0;$('#jpyOut').textContent=Math.round(a*r).toLocaleString('ja-JP')+'円';$('#audOut').textContent='A$'+(j/r).toFixed(2)}
 
 /* ---------- phrases ---------- */
-const CATS=[['basic','基本'],['listen','聞き取り'],['air','空港・機内'],['bus','バス・移動'],['hotel','ホテル'],['host','ホストファミリー'],['city','大学・街歩き'],['shop','買い物・食事'],['park','テーマパーク'],['health','体調・けが'],['trouble','困った時'],['fav','保存']];
 const PH={
 basic:[["Excuse me.","すみません（呼びかけ）"],["Sorry, could you say that again?","すみません、もう一度言ってください。"],["Could you speak more slowly, please?","もう少しゆっくり話してください。"],["Could you write it down, please?","書いてもらえますか。"],["Could you type it on my phone, please?","私のスマホに打ち込んでもらえますか。（翻訳タブで訳せます）"],["Sorry, I don't speak English very well.","すみません、英語があまり話せません。"],["Just a moment, please.","少々お待ちください。"],["OK. I understand.","わかりました。"],["Sorry, I don't understand.","すみません、わかりません。"],["Thank you so much.","本当にありがとうございます。"],["Yes, please.","はい、お願いします。"],["No, thank you.","いいえ、結構です。"],["I'm a teacher from Japan.","日本から来た教員です。"],["We're a school group from Meisei High School in Tokyo.","東京の明星高校の団体です。"],["Where are the toilets?","トイレはどこですか。"],["Could you help me, please?","手伝っていただけますか。"]],
 air:[["We're a school group. Where is the group check-in counter?","学校の団体です。団体用のチェックインカウンターはどこですか。"],["I'm one of the teachers with these students.","この生徒たちの引率教員です。"],["I'm here on a school trip. I'm a teacher.","修学旅行で来ました。教員です。"],["We're staying for four nights.","4泊します。"],["We're staying with host families on farms, and then at the Novotel Surfers Paradise.","ファームステイの後、ノボテル・サーファーズパラダイスに泊まります。"],["I have nothing to declare.","申告するものはありません。"],["The kiosk shows an error. Could you help me?","自動端末でエラーが出ました。手伝ってもらえますか。"],["One of my students' suitcases is damaged.","生徒のスーツケースが壊れています。"],["One of my students' suitcases hasn't come out.","生徒のスーツケースが出てきません。"],["Could I have some water, please?","お水をいただけますか。"],["One of my students feels sick. Could you help?","生徒が気分が悪いです。助けてもらえますか。"],["Is the flight to Brisbane boarding yet?","ブリスベン行きはもう搭乗が始まっていますか。"],["Which gate is the flight to Narita?","成田行きは何番ゲートですか。"],["Is the flight on time?","飛行機は定刻ですか。"]],
@@ -636,23 +696,153 @@ function toggleFav(en,ja){if(isFav(en))FAV=FAV.filter(f=>f.en!==en);else FAV.uns
 const sayBtn=(en,ja,cls='')=>`<button class="say ${cls}" type="button" data-say="${esc(en)}"><span class="sp">${ic('spk')}</span><span class="e">${esc(en)}</span><span class="j">${esc(ja)}</span></button>`;
 const phCard=(en,ja)=>`<div class="ph">${sayBtn(en,ja)}<div class="acts"><button class="icon" type="button" data-show="${esc(en)}" data-ja="${esc(ja)}" aria-label="大きく表示して見せる">${ic('exp')}</button><button class="icon${isFav(en)?' on':''}" type="button" data-fav="${esc(en)}" data-ja="${esc(ja)}" aria-label="保存">${ic('star')}</button></div></div>`;
 const lsCard=r=>`<div class="ls"><div class="lab">聞こえてくる英語</div>${sayBtn(r[0],r[1])}<div class="lab">こう返す</div>${sayBtn(r[2],r[3],'reply')}${r[4]?`<p class="note">${esc(r[4])}</p>`:''}</div>`;
-let cat='basic';
-function renderCats(){$('#catChips').innerHTML=CATS.map(([k,n])=>`<button class="chip" type="button" data-cat="${k}" aria-pressed="${k===cat}">${esc(n)}</button>`).join('')}
+/* ---------- 指さし会話 ---------- */
+const W=(i,e,j,k,o)=>Object.assign({i,e,j,k},o||{});
+const fig=(x,y)=>`<svg viewBox="0 0 40 60" width="30" height="46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".5"><circle cx="20" cy="8" r="6"/><path d="M20 14v4M13 18h14l-2 18H15zM13 18l-6 16M27 18l6 16M16 36l-1 22M24 36l1 22"/></g><circle cx="${x}" cy="${y}" r="4.2" fill="#c2401a"/></svg>`;
+const B=(e,j,k,x,y)=>W('',e,j,k,{fig:[x,y]});
+const N=(d,e,k)=>W('',e,d,k,{num:d});
+const ucf=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const art=e=>/^[aeiou]/i.test(e)?'an':'a';
+const theW=w=>w.n?w.e:'the '+w.e;
+const aW=w=>(w.n||w.p||w.u)?w.e:art(w.e)+' '+w.e;
+const jj=w=>w.j.replace(/（[^）]*）/g,'');
+const anyW=w=>w.n?w.e:(w.p||w.u)?'any '+w.e:art(w.e)+' '+w.e;
+const TPL={
+ word:{l:'ことばだけ',en:w=>ucf(w.e),ja:w=>w.j},
+ where:{l:'〜はどこ？',en:w=>`Where ${w.p?'are':'is'} ${theW(w)}?`,ja:w=>`${jj(w)}はどこですか？`},
+ want:{l:'〜をください',en:w=>`${ucf(aW(w))}, please.`,ja:w=>`${jj(w)}をください。`},
+ have:{l:'〜はありますか',en:w=>`Do you have ${anyW(w)}?`,ja:w=>`${jj(w)}はありますか？`},
+ near:{l:'近くに〜は？',en:w=>`Is there ${aW(w)} near here?`,ja:w=>`近くに${jj(w)}はありますか？`},
+ broken:{l:'〜が使えない',en:w=>`The ${w.e} ${w.p?"aren't":"isn't"} working.`,ja:w=>`${jj(w)}が使えません（動きません）。`},
+ time:{l:'〜は何時？',en:w=>`What time is ${theW(w)}?`,ja:w=>`${jj(w)}は何時ですか？`},
+ allergy:{l:'〜は入ってる？',en:w=>`Does this contain ${w.e}?`,ja:w=>`これに${jj(w)}は入っていますか？`},
+ hurt:{l:'〜が痛い',en:w=>`The student's ${w.e} hurts.`,ja:w=>`生徒の${jj(w)}が痛いそうです。`},
+ has:{l:'症状がある',en:w=>`The student has ${w.e}.`,ja:w=>`生徒は${w.s||w.j}。`},
+ feel:{l:'気分・体調',en:w=>`The student feels ${w.e}.`,ja:w=>`生徒は${w.s||w.j}そうです。`},
+ slost:{l:'生徒が〜をなくした',en:w=>`A student has lost their ${w.e}.`,ja:w=>`生徒が${jj(w)}をなくしました。`},
+ lost:{l:'私が〜をなくした',en:w=>`I've lost my ${w.e}.`,ja:w=>`${jj(w)}をなくしました。`},
+ stolen:{l:'〜を盗まれた',en:w=>`Someone has stolen my ${w.e}.`,ja:w=>`${jj(w)}を盗まれました。`},
+ call:{l:'〜を呼んで・連絡して',en:w=>`Please call ${w.c||theW(w)}.`,ja:w=>w.cj||`${jj(w)}を呼んでください。`}
+};
+const wToilets=W('🚻','toilets','トイレ','トイレッツ',{p:1}),wMeet=W('📍','meeting point','集合場所','ミーティング・ポイント'),wRecep=W('🛎️','reception','受付・フロント','リセプション',{n:1}),wLift=W('🛗','lift','エレベーター（豪州ではlift）','リフト'),wEntr=W('🚶','entrance','入口','エントランス'),wExit=W('🚪','exit','出口','エグジット'),wFirst=W('⛑️','first aid room','救護室','ファースト・エイド・ルーム'),wPen=W('🖊️','pen','ペン','ペン'),wWater=W('💧','water','水','ウォーター',{u:1}),wATM=W('🏧','ATM','ATM','エイ・ティー・エム'),wBusStop=W('🚏','bus stop','バス停','バス・ストップ'),wBeach=W('🏖️','beach','ビーチ','ビーチ');
+const wPass=W('📕','passport','パスポート','パスポート'),wBoard=W('🎫','boarding pass','搭乗券','ボーディング・パス'),wPhone=W('📱','phone','スマホ','フォン'),wWallet=W('👛','wallet','財布','ウォレット'),wKey=W('🔑','room key','カードキー','ルーム・キー');
+const SC=[
+{k:'basic',n:'基本',i:'👋',ph:['basic'],ans:'basic',b:[
+ {h:'場所をたずねる',t:['where'],w:[wToilets,wExit,wEntr,wLift,W('🪜','stairs','階段','ステアーズ',{p:1}),W('🗑️','rubbish bin','ゴミ箱','ラビッシュ・ビン'),wMeet,wRecep,W('ℹ️','information desk','案内所','インフォメーション・デスク'),wATM,wBusStop,wFirst]},
+ {h:'ものを頼む・たずねる',t:['want','have'],w:[wWater,W('🗺️','map','地図','マップ'),W('🤧','tissues','ティッシュ','ティシューズ',{p:1}),wPen,W('🔌','phone charger','スマホの充電器','フォン・チャージャー'),W('🛍️','plastic bag','袋（レジ袋）','プラスチック・バッグ'),W('☂️','umbrella','傘','アンブレラ'),W('🧴','sunscreen','日焼け止め','サンスクリーン',{u:1})]}
+]},
+{k:'air',n:'空港・機内',i:'✈️',ph:['air'],ans:'air',b:[
+ {h:'空港で場所をたずねる',t:['where'],w:[W('🛄','check-in counter','チェックインカウンター','チェックイン・カウンター'),W('🚪','gate','搭乗口（ゲート）','ゲイト'),W('🧳','baggage claim','荷物受取所','バゲッジ・クレイム'),W('🛂','immigration','入国審査','イミグレイション',{n:1}),W('🛃','customs','税関','カスタムズ',{n:1}),W('🧾','baggage services','手荷物の窓口（紛失・破損）','バゲッジ・サーヴィシズ',{n:1}),W('💱','currency exchange','両替所','カレンシー・エクスチェンジ'),wToilets,W('🚌','our bus','私たちのバス','アワ・バス',{n:1}),wMeet]},
+ {h:'機内で頼む',t:['want','have'],w:[wWater,W('🧃','apple juice','りんごジュース','アップル・ジュース',{u:1}),W('🛌','blanket','毛布','ブランケット'),W('🎧','headphones','ヘッドホン','ヘッドフォンズ',{p:1}),W('🤢','sick bag','エチケット袋','シック・バッグ'),wPen,W('💊','headache tablet','頭痛薬','ヘデイク・タブレット')]},
+ {h:'なくした',t:['slost','lost'],w:[wPass,wBoard,W('📝','incoming passenger card','入国カード','インカミング・パッセンジャー・カード'),wPhone,wWallet,W('🧳','suitcase','スーツケース','スーツケース')]}
+]},
+{k:'move',n:'移動・道',i:'🧭',ph:['bus','city'],ans:'dir',b:[
+ {h:'場所をたずねる',t:['where'],w:[W('🚌','our bus','私たちのバス','アワ・バス',{n:1}),W('⛴️','CityCat terminal','シティキャット乗り場','シティキャット・ターミナル'),W('🛍️','Queen Street Mall','クイーンストリートモール','クイーン・ストリート・モール',{n:1}),W('🏛️','Brisbane City Hall','ブリスベン市役所','ブリズベン・シティ・ホール',{n:1}),W('🌳','South Bank','サウスバンク','サウス・バンク',{n:1}),W('🦕','Queensland Museum','クイーンズランド博物館','クイーンズランド・ミューズィアム'),wBeach,W('🚉','station','駅','ステイション'),wBusStop,W('🚕','taxi rank','タクシー乗り場','タクシー・ランク'),wMeet,wToilets]},
+ {h:'近くにありますか',t:['near'],w:[W('💊','pharmacy','薬局（chemistとも）','ファーマシー'),W('🛒','supermarket','スーパー','スーパーマーケット'),W('🏪','convenience store','コンビニ','コンヴィーニエンス・ストア'),wATM,W('🏥','hospital','病院','ホスピタル'),W('👮','police station','警察署','ポリース・ステイション'),W('🚻','public toilet','公衆トイレ','パブリック・トイレット'),W('☕','café','カフェ','キャフェイ')]}
+]},
+{k:'hotel',n:'ホテル',i:'🏨',ph:['hotel'],ans:'hotel',b:[
+ {h:'部屋のトラブル',t:['broken'],w:[W('❄️','air conditioner','エアコン','エア・コンディショナー'),W('🚿','shower','シャワー','シャワー'),wKey,W('📺','TV','テレビ','ティーヴィー'),W('💡','lights','電気（照明）','ライツ',{p:1}),W('🚽','toilet','トイレ','トイレット'),W('📶','Wi-Fi','Wi-Fi','ワイファイ'),W('♨️','hot water','お湯','ホット・ウォーター'),W('🔐','safe','金庫','セイフ'),W('🫖','kettle','電気ケトル','ケトル')]},
+ {h:'ものを頼む',t:['want','have'],w:[W('🧺','towels','タオル','タオルズ',{p:1}),W('🛏️','extra pillow','追加の枕','エクストラ・ピロウ'),W('🛌','extra blanket','追加の毛布','エクストラ・ブランケット'),W('🧻','toilet paper','トイレットペーパー','トイレット・ペイパー',{u:1}),W('🪥','toothbrush','歯ブラシ','トゥースブラッシュ'),W('🔌','power adapter','変換プラグ','パワー・アダプター'),W('👔','hangers','ハンガー','ハンガーズ',{p:1}),W('🧼','soap','せっけん','ソウプ',{u:1})]},
+ {h:'場所をたずねる',t:['where'],w:[W('🍳','breakfast room','朝食会場','ブレックファスト・ルーム'),W('🏊','pool','プール','プール'),W('👕','laundry','ランドリー','ローンドリー'),wRecep,wLift,W('🗂️','tour desk','ツアーデスク','ツアー・デスク'),wBeach]},
+ {h:'時間をたずねる',t:['time'],w:[W('🍳','breakfast','朝食','ブレックファスト',{n:1}),W('🍽️','dinner','夕食','ディナー',{n:1}),W('🧳','check-out','チェックアウト','チェックアウト',{n:1})]}
+]},
+{k:'food',n:'食事・買い物',i:'🍔',ph:['shop'],ans:'shop',b:[
+ {h:'注文する',t:['want','have'],w:[W('🍔','cheeseburger','チーズバーガー','チーズバーガー'),W('🍟','chips','フライドポテト（豪州ではchips）','チップス',{p:1}),W('🥧','meat pie','ミートパイ','ミート・パイ'),W('🥪','sandwich','サンドイッチ','サンドウィッチ'),W('🥗','salad','サラダ','サラッド'),W('🍕','slice of pizza','ピザ1切れ','スライス・オヴ・ピッツァ'),W('🐟','fish and chips','フィッシュ＆チップス','フィッシュ・アンド・チップス',{n:1}),W('💧','bottle of water','水（ボトル）','ボトル・オヴ・ウォーター'),W('🧃','orange juice','オレンジジュース','オレンジ・ジュース',{u:1}),W('☕','flat white','フラットホワイト（豪州のコーヒー）','フラット・ホワイト'),W('🍦','ice cream','アイスクリーム','アイス・クリーム'),W('🧾','receipt','レシート','リシート')]},
+ {h:'アレルギーの確認',t:['allergy'],w:[W('🥜','nuts','ナッツ','ナッツ',{p:1}),W('🥜','peanuts','ピーナッツ','ピーナッツ',{p:1}),W('🥚','eggs','卵','エッグズ',{p:1}),W('🥛','milk','牛乳・乳製品','ミルク',{u:1}),W('🌾','wheat','小麦','ウィート',{u:1}),W('🦐','prawns','えび','プローンズ',{p:1}),W('🐟','fish','魚','フィッシュ',{u:1}),W('⚪','sesame','ごま','セサミ',{u:1}),W('🐖','pork','豚肉','ポーク',{u:1})]}
+]},
+{k:'body',n:'体調・病院',i:'🩺',ph:['health'],ans:'med',b:[
+ {h:'痛いところ（相手に指してもらっても）',t:['hurt'],w:[B('head','頭','ヘッド',20,6),B('eye','目','アイ',17.5,7.5),B('ear','耳','イヤー',26.5,8.5),B('tooth','歯','トゥース',20,11.5),B('throat','のど','スロウト',20,16),B('chest','胸','チェスト',20,22),B('stomach','お腹','スタマック',20,30),B('back','背中','バック',20,26),B('arm','腕','アーム',8,28),B('leg','脚','レッグ',15,50),B('knee','ひざ','ニー',15.4,45),B('ankle','足首','アンクル',14.2,56)]},
+ {h:'症状',t:['has'],w:[W('🌡️','a fever','熱','ア・フィーヴァー',{s:'熱があります'}),W('😷','a cough','咳','ア・コフ',{s:'咳が出ます'}),W('🤧','a runny nose','鼻水','ア・ラニー・ノウズ',{s:'鼻水が出ます'}),W('🚽','diarrhoea','下痢','ダイアリーア',{s:'下痢をしています'}),W('🔴','a rash','発疹','ア・ラッシュ',{s:'発疹が出ています'}),W('☀️','sunburn','ひどい日焼け','サンバーン',{s:'ひどい日焼けをしています'}),W('🩹','a cut','切り傷','ア・カット',{s:'切り傷があります'}),W('🔥','a burn','やけど','ア・バーン',{s:'やけどをしました'}),W('👃','a nosebleed','鼻血','ア・ノウズブリード',{s:'鼻血が出ています'}),W('🐝','an insect bite','虫刺され','アン・インセクト・バイト',{s:'虫に刺されました'}),W('💨','asthma','ぜんそく','アズマ',{s:'ぜんそくの持病があります'})]},
+ {h:'気分・体調',t:['feel'],w:[W('🤢','sick','気分が悪い・吐き気','シック',{s:'気分が悪い'}),W('😵','dizzy','めまいがする','ディズィー',{s:'めまいがする'}),W('🥶','cold','寒気がする','コウルド',{s:'寒気がする'}),W('🥵','hot','暑くてつらい','ホット',{s:'暑くてつらい'}),W('😩','tired','だるい','タイアード',{s:'だるい'}),W('😣','weak','力が入らない','ウィーク',{s:'力が入らない'}),W('😶','faint','気が遠くなる','フェイント',{s:'気が遠くなる'}),W('🙂','better','よくなってきた','ベター',{s:'よくなってきた'})]}
+]},
+{k:'park',n:'テーマパーク',i:'🎢',ph:['park'],ans:'park',b:[
+ {h:'場所をたずねる',t:['where'],w:[wEntr,wExit,wFirst,W('🙋','Guest Services','ゲストサービス（案内所）','ゲスト・サーヴィシズ',{n:1}),W('🔒','lockers','ロッカー','ロッカーズ',{p:1}),wToilets,W('🚰','water fountain','水飲み場（豪州ではbubbler）','ウォーター・ファウンテン'),wMeet,W('🚌','bus parking area','バス駐車場','バス・パーキング・エリア'),W('🍽️','food court','フードコート','フード・コート'),W('🎁','gift shop','おみやげ店','ギフト・ショップ')]}
+]},
+{k:'host',n:'ホストファミリー',i:'🏡',ph:['host'],ans:'host',b:[]},
+{k:'trouble',n:'困った時',i:'🆘',ph:['trouble'],ans:'trouble',b:[
+ {h:'なくした・盗まれた',t:['slost','lost','stolen'],w:[wPass,wWallet,wPhone,W('👜','bag','バッグ','バッグ'),wKey,wBoard,W('📷','camera','カメラ','キャメラ'),W('💵','money','お金','マニー',{u:1})]},
+ {h:'呼んでほしい',t:['call'],w:[W('🚑','ambulance','救急車','アンビュランス',{c:'an ambulance'}),W('👮','police','警察','ポリース',{c:'the police'}),W('🧑‍⚕️','doctor','医者','ドクター',{c:'a doctor'}),W('🚕','taxi','タクシー','タクシー',{c:'a taxi'}),W('🗣️','interpreter','日本語の通訳','インタープリター',{c:'a Japanese interpreter'}),W('🏨','hotel','ホテル','ホテル',{c:'the hotel',cj:'ホテルに電話してください。'}),W('🎌','consulate','日本総領事館','コンスレット',{c:'the Japanese Consulate',cj:'日本総領事館に連絡してください。'}),W('🧑‍🏫','group leader','学年主任（引率の責任者）','グループ・リーダー',{c:'our group leader',cj:'学年主任（引率の責任者）に連絡してください。'})]}
+]},
+{k:'num',n:'数字・お金',i:'🔢',ph:[],ans:null,b:[
+ {h:'数字',t:['word'],w:[N('1','one','ワン'),N('2','two','トゥー'),N('3','three','スリー'),N('4','four','フォー'),N('5','five','ファイヴ'),N('6','six','シックス'),N('7','seven','セヴン'),N('8','eight','エイト'),N('9','nine','ナイン'),N('10','ten','テン'),N('12','twelve','トゥエルヴ'),N('13','thirteen','サーティーン'),N('15','fifteen','フィフティーン'),N('20','twenty','トゥエンティ'),N('30','thirty','サーティ'),N('50','fifty','フィフティ'),N('100','one hundred','ワン・ハンドレッド')]},
+ {h:'お金',t:['word'],w:[W('🪙','fifty cents','50セント','フィフティ・センツ'),W('🪙','one dollar','1ドル','ワン・ダラー'),W('🪙','two dollars','2ドル','トゥー・ダラーズ'),W('💵','five dollars','5ドル','ファイヴ・ダラーズ'),W('💵','ten dollars','10ドル','テン・ダラーズ'),W('💵','twenty dollars','20ドル','トゥエンティ・ダラーズ'),W('💵','fifty dollars','50ドル','フィフティ・ダラーズ')]},
+ {h:'時間・日にち',t:['word'],w:[W('⏱️','now','今','ナウ'),W('⏳','later','あとで','レイター'),W('📅','today','今日','トゥデイ'),W('📅','tomorrow','明日','トゥモロウ'),W('🌅','this morning','今朝','ディス・モーニング'),W('🌞','this afternoon','今日の午後（arvoとも）','ディス・アフタヌーン'),W('🌙','tonight','今夜','トゥナイト'),W('⏰','five minutes','5分','ファイヴ・ミニッツ'),W('⏰','ten minutes','10分','テン・ミニッツ'),W('⏰','thirty minutes','30分','サーティ・ミニッツ'),W('🕐','one hour','1時間','ワン・アワー')]}
+]},
+{k:'listen',n:'聞き取り',i:'👂',ph:[],ans:null,b:[]},
+{k:'fav',n:'保存',i:'⭐',ph:[],ans:null,b:[]}
+];
+const ANS={
+ basic:[["Yes.","はい"],["No.","いいえ"],["I don't know.","わかりません"],["Wait a moment.","少し待って"],["This way.","こちらへ"],["Over there.","あそこ"],["Here.","ここ"],["It's OK.","大丈夫"],["Sorry, we don't have it.","ごめん、ありません"],["Follow me.","ついて来て"]],
+ air:[["Go to that counter.","あのカウンターへ"],["Go to this gate.","このゲートへ"],["On time.","定刻どおり"],["Delayed.","遅れています"],["Boarding now.","搭乗中"],["Wait here.","ここで待って"],["Please open your bag.","かばんを開けて"],["Please take this out.","これを出して"],["That's fine.","問題ありません"],["Go to baggage services.","手荷物の窓口へ"]],
+ dir:[["Turn left.","左に曲がる"],["Turn right.","右に曲がる"],["Go straight.","まっすぐ"],["Go back.","戻る"],["At the corner.","角で"],["At the traffic lights.","信号のところで"],["Cross the road.","道を渡る"],["Upstairs.","上の階"],["Downstairs.","下の階"],["It's near.","近い"],["It's far.","遠い"],["Five minutes' walk.","歩いて5分"],["Take a taxi.","タクシーで"],["I'll show you.","案内します"]],
+ hotel:[["Someone will come up.","係が部屋に行きます"],["Please wait in your room.","部屋で待って"],["I'll check.","確認します"],["Here you are.","どうぞ"],["Sorry, it's not available.","ごめん、用意できません"],["Ground floor.","日本の1階（グラウンドフロア）"],["Level 1.","日本の2階（レベル1）"],["It's free.","無料です"],["There's a charge.","有料です"]],
+ shop:[["Card only.","カードのみ"],["Cash only.","現金のみ"],["Sold out.","売り切れ"],["Eat in or takeaway?","店内？持ち帰り？"],["Tap your card here.","ここにカードをタッチ"],["It contains nuts.","ナッツが入っています"],["No nuts.","ナッツは入っていません"],["I'm not sure.","わかりません"],["About ten minutes.","10分くらい"],["Here you are.","どうぞ"]],
+ med:[["Take this medicine.","この薬を飲んで"],["Three times a day.","1日3回"],["After meals.","食後に"],["Rest.","安静に"],["Drink water.","水を飲んで"],["Go to hospital.","病院へ"],["I'll call an ambulance.","救急車を呼びます"],["It's not serious.","重くありません"],["Come back tomorrow.","明日また来て"],["Any allergies?","アレルギーは？"],["Where does it hurt?","どこが痛い？"],["Since when?","いつから？"]],
+ park:[["Closed today.","今日は休止中"],["There's a height limit.","身長制限があります"],["About 30 minutes' wait.","待ち時間30分くらい"],["Go to Guest Services.","ゲストサービスへ"],["First aid is over there.","救護室はあちら"],["We'll make an announcement.","呼び出します"],["Wait here.","ここで待って"],["This way.","こちらへ"]],
+ host:[["The student is fine.","元気です"],["Eating well.","よく食べています"],["Sleeping well.","よく寝ています"],["A little homesick.","少しホームシック"],["A bit shy.","少し恥ずかしがり"],["Having fun.","楽しんでいます"],["Not feeling well.","体調がよくない"],["Please call me.","電話をください"]],
+ trouble:[["I'll call the police.","警察を呼びます"],["Wait here.","ここで待って"],["Come with me.","一緒に来て"],["Fill in this form.","この用紙に記入して"],["Go to the police station.","警察署へ"],["Contact your consulate.","領事館に連絡して"],["Do you have ID?","身分証はありますか"],["Calm down.","落ち着いて"]]
+};
+let cat='basic',tplSel={},SBAR=null;
+const tilePic=w=>w.fig?fig(w.fig[0],w.fig[1]):w.num?`<span class="numpic">${esc(w.num)}</span>`:esc(w.i);
+const tile=(s,b,wi,w)=>`<button class="tile" type="button" data-s="${s}" data-b="${b}" data-w="${wi}"><span class="pic">${tilePic(w)}</span><span class="te">${esc(w.e)}</span><span class="tj">${esc(jj(w))}</span>${(w.j.match(/（([^）]*)）/)||[])[1]?`<span class="tn">${esc(w.j.match(/（([^）]*)）/)[1])}</span>`:''}<span class="tk">${esc(w.k)}</span></button>`;
+const scene=k=>SC.find(x=>x.k===k);
+function renderCats(){$('#scenes').innerHTML=SC.map(x=>`<button class="scn-b" type="button" data-cat="${x.k}" aria-pressed="${x.k===cat}"><span class="ei">${x.i}</span>${esc(x.n)}</button>`).join('')}
+function builderHTML(x,bi){
+  const B=x.b[bi],cur=tplSel[x.k+bi]||B.t[0];
+  const chips=B.t.length>1?`<div class="tchips">${B.t.map(t=>`<button class="tchip" type="button" data-tpl="${t}" data-s="${x.k}" data-b="${bi}" aria-pressed="${t===cur}">${esc(TPL[t].l)}</button>`).join('')}</div>`:(B.t[0]!=='word'?`<div class="tchips"><span class="tchip" aria-pressed="true">${esc(TPL[B.t[0]].l)}</span></div>`:'');
+  return `<div class="bld"><div class="bh">${esc(B.h)}</div>${chips}<div class="tiles">${B.w.map((w,wi)=>tile(x.k,bi,wi,w)).join('')}</div></div>`;
+}
+const ansTiles=key=>ANS[key].map((a,i)=>`<button class="atile" type="button" data-ans="${key}" data-ai="${i}"><span class="ae">${esc(a[0])}</span><span class="aj">${esc(a[1])}</span></button>`).join('');
 function renderPh(){
   const q=$('#phq').value.trim().toLowerCase();let h='';
   if(q){
-    for(const [k,n] of CATS){
-      let list='';
-      if(k==='listen')list=LISTEN.filter(r=>r.join(' ').toLowerCase().includes(q)).map(lsCard).join('');
-      else if(k==='fav')continue;
-      else list=PH[k].filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q)).map(r=>phCard(r[0],r[1])).join('');
-      if(list)h+=`<div class="catname">${esc(n)}</div>`+list;
-    }
+    let tl='';SC.forEach(x=>x.b.forEach((B,bi)=>B.w.forEach((w,wi)=>{if((w.e+' '+w.j+' '+w.k).toLowerCase().includes(q))tl+=tile(x.k,bi,wi,w)})));
+    if(tl)h+=`<div class="catname">ことば（タップで英文になります）</div><div class="tiles">${tl}</div>`;
+    for(const x of SC){const list=x.ph.flatMap(p=>PH[p]).filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q)).map(r=>phCard(r[0],r[1])).join('');if(list)h+=`<div class="catname">${esc(x.n)}</div>`+list}
+    const ls=LISTEN.filter(r=>r.join(' ').toLowerCase().includes(q)).map(lsCard).join('');if(ls)h+='<div class="catname">聞き取り</div>'+ls;
     if(!h)h='<p class="hint">見つかりませんでした。翻訳タブで自由に訳せます。</p>';
-  } else if(cat==='listen'){h='<p class="hint">相手がよく言う英語です。音を聞いて耳を慣らし、返事もタップで流せます。</p>'+LISTEN.map(lsCard).join('')}
-  else if(cat==='fav'){h=FAV.length?FAV.map(f=>phCard(f.en,f.ja)).join(''):'<p class="hint">星ボタンで保存したフレーズと翻訳がここに並びます。電波がなくても使えます。</p>'}
-  else h=PH[cat].map(r=>phCard(r[0],r[1])).join('');
+  } else {
+    const x=scene(cat);
+    h=`<h2 class="scnh"><span>${x.i}</span>${esc(x.n)}</h2>`;
+    if(cat==='listen')h+='<p class="hint">相手がよく言う英語です。音を聞いて耳を慣らし、返事もタップで流せます。</p>'+LISTEN.map(lsCard).join('');
+    else if(cat==='fav')h+=FAV.length?FAV.map(f=>phCard(f.en,f.ja)).join(''):'<p class="hint">星ボタンで保存したフレーズと翻訳がここに並びます。電波がなくても使えます。</p>';
+    else{
+      if(x.b.length)h+='<p class="hint">絵をタップすると英文ができて読み上げます。下のバーの「見せる」で相手に大きく見せられます。</p>';
+      if(cat==='num')h+=`<div class="bld"><div class="bh">数字・金額・時刻を英語で</div><div class="numrow"><input id="numIn" class="search" inputmode="decimal" placeholder="例：25　12.50　10:30" aria-label="数字・金額・時刻"><div class="seg" id="numMode" role="group" aria-label="読み方"><button type="button" data-nm="n" aria-pressed="true">数</button><button type="button" data-nm="d" aria-pressed="false">ドル</button><button type="button" data-nm="t" aria-pressed="false">時刻</button></div></div><div id="numOut"></div></div>`;
+      h+=x.b.map((B,bi)=>builderHTML(x,bi)).join('');
+      if(x.ans)h+=`<div class="ansbox"><div class="bh">相手に指さしてもらう</div><p class="hint">この画面を見せて、答えを指してもらいます。日本語で意味が分かります。</p><div class="atiles">${ansTiles(x.ans)}</div><button class="btn pri" type="button" data-ansfs="${x.ans}">${ic('exp')}大きくして相手に見せる</button></div>`;
+      const P=x.ph.flatMap(p=>PH[p]);
+      if(P.length)h+=`<div class="bh" style="margin-top:22px">そのまま使える文</div>`+P.map(r=>phCard(r[0],r[1])).join('');
+    }
+  }
   $('#phList').innerHTML=h;
+  if(cat==='num'&&!q)numConv();
+}
+function setBar(en,ja,picHTML){
+  SBAR={en,ja,picHTML};document.body.classList.add('hasbar');
+  const bar=$('#sbar');bar.hidden=false;$('#sbPic').innerHTML=picHTML;$('#sbEn').textContent=en;$('#sbJa').textContent=ja;
+  $('#sbSay').dataset.say=en;$('#sbShow').dataset.show=en;$('#sbShow').dataset.ja=ja;$('#sbFav').dataset.fav=en;$('#sbFav').dataset.ja=ja;$('#sbFav').classList.toggle('on',isFav(en));
+}
+function pickTile(t){
+  const x=scene(t.dataset.s),bi=+t.dataset.b,B=x.b[bi],w=B.w[+t.dataset.w],tp=TPL[tplSel[x.k+bi]||B.t[0]];
+  document.querySelectorAll('.tile.sel').forEach(e=>e.classList.remove('sel'));t.classList.add('sel');
+  const en=tp.en(w),ja=tp.ja(w);setBar(en,ja,tilePic(w));speak(en,document.querySelector('.sbin'));
+}
+/* numbers to English words (Australian style: "one hundred and five") */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function nw(n){n=Math.floor(n);if(n<20)return ONES[n];if(n<100)return TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');if(n<1000)return ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+nw(n%100):'');if(n<1e6)return nw(Math.floor(n/1000))+' thousand'+(n%1000?(n%1000<100?' and ':' ')+nw(n%1000):'');return String(n)}
+let numMode='n';
+function numWords(v){
+  v=String(v).replace(/[,，\s]/g,'').replace(/[０-９．：]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if(numMode==='t'){const m=v.match(/^(\d{1,2})[:時.]?(\d{2})?/);if(!m)return null;let h=+m[1],mi=m[2]?+m[2]:0;if(h>23||mi>59)return null;const part=h<12?' in the morning':h<18?' in the afternoon':' in the evening';const h12=h%12||12;return ucf(nw(h12)+(mi===0?" o'clock":mi<10?' oh '+nw(mi):' '+nw(mi))+(h===12&&mi===0?' noon':part))+'.'}
+  if(!/^\d+(\.\d+)?$/.test(v))return null;
+  if(numMode==='d'){const [d,c0]=v.split('.');const c=c0?Math.round(+('0.'+c0)*100):0;const di=+d;if(di===0&&c)return ucf(nw(c))+' cents.';return ucf(nw(di)+(di===1?' dollar':' dollars')+(c?' and '+nw(c)+' cents':''))+'.'}
+  const [i,f]=v.split('.');return ucf(nw(+i)+(f?' point '+f.split('').map(d=>ONES[+d]).join(' '):''))+'.';
+}
+function numConv(){const inp=$('#numIn');if(!inp)return;const v=inp.value.trim();const out=$('#numOut');if(!v){out.innerHTML='';return}const en=numWords(v);out.innerHTML=en?phCard(en,v+(numMode==='d'?'（オーストラリアドル）':numMode==='t'?'（時刻）':'')):'<p class="hint">数字で入れてください（時刻は 10:30 のように）</p>'}
+function ansFs(key,title){
+  $('#ansTiles').innerHTML=ansTiles(key);$('#ansPick').textContent='';$('#ansFs').classList.add('on');$('#ansClose').focus();
 }
 
 /* ---------- speech ---------- */
@@ -673,8 +863,8 @@ function speak(text,el,slow){
 }
 
 /* ---------- full-screen show ---------- */
-function show(en,ja){$('#fsEn').textContent=en;$('#fsEn').classList.toggle('long',en.length>70);$('#fsJa').textContent=ja||'';$('#fsSay').dataset.text=en;$('#fs').classList.add('on');$('#fsClose').focus()}
-function hideFs(){$('#fs').classList.remove('on')}
+function show(en,ja,pic){$('#fsPic').innerHTML=pic!=null?pic:(SBAR&&SBAR.en===en?SBAR.picHTML:'');$('#fsEn').textContent=en;$('#fsEn').classList.toggle('long',en.length>70);$('#fsJa').textContent=ja||'';$('#fsSay').dataset.text=en;$('#fs').classList.add('on');$('#fsClose').focus()}
+function hideFs(){$('#fs').classList.remove('on');$('#ansFs').classList.remove('on')}
 
 /* ---------- Claude capabilities ---------- */
 const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -970,7 +1160,7 @@ function where(){
 const VIEWS=[['schedule','行程','cal'],['map','地図','pin'],['phrases','会話','chat'],['translate','翻訳','trans'],['camera','カメラ','cam'],['emergency','緊急','sos']];
 $('#tabs').innerHTML=VIEWS.map(([k,n,i])=>`<a href="#${k}" data-v="${k}"${k==='emergency'?' class="sos"':''}>${ic(i)}<span>${n}</span></a>`).join('');
 function route(){
-  const h=location.hash.slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'schedule';
+  const h=location.hash.slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'schedule';document.body.dataset.view=v;
   for(const [k] of VIEWS){$('#v-'+k).hidden=k!==v;const a=document.querySelector(`#tabs a[data-v="${k}"]`);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='emergency'&&!placeTouched){place=autoPlace();renderPlace()}
   if(v==='schedule')renderChips(true);
@@ -982,6 +1172,11 @@ let placeTouched=false;
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a');if(!t)return;
+  if(t.classList.contains('tile')){pickTile(t);return}
+  if(t.dataset.tpl!=null&&t.tagName==='BUTTON'){tplSel[t.dataset.s+t.dataset.b]=t.dataset.tpl;renderPh();return}
+  if(t.dataset.ans!=null){const a=ANS[t.dataset.ans][+t.dataset.ai];t.parentElement.querySelectorAll('.atile.sel').forEach(e=>e.classList.remove('sel'));t.classList.add('sel');if(t.closest('#ansFs'))$('#ansPick').textContent=`答え：${a[1]}（${a[0]}）`;else speak(a[0],t);return}
+  if(t.dataset.ansfs!=null){ansFs(t.dataset.ansfs);return}
+  if(t.dataset.nm!=null){numMode=t.dataset.nm;document.querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nm===numMode)));numConv();return}
   if(t.dataset.say!=null){speak(t.dataset.say,t.closest('.ph')||t.closest('.say')||t,!!t.dataset.slow);return}
   if(t.dataset.show!=null){show(t.dataset.show,t.dataset.ja);return}
   if(t.dataset.fav!=null){toggleFav(t.dataset.fav,t.dataset.ja||'');t.classList.toggle('on',isFav(t.dataset.fav));if(cat==='fav'&&!$('#v-phrases').hidden)renderPh();return}
@@ -1009,6 +1204,8 @@ $('#camLab').innerHTML=ic('cam')+'カメラで撮る';
 $('#camIn').addEventListener('change',e=>{doOCR(e.target.files[0]);e.target.value=''});
 $('#picIn').addEventListener('change',e=>{doOCR(e.target.files[0]);e.target.value=''});
 $('#camStop').addEventListener('click',()=>{if(cCtl)cCtl.abort()});
+$('#ansClose').addEventListener('click',()=>$('#ansFs').classList.remove('on'));
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='numIn')numConv()});
 $('#fsClose').addEventListener('click',()=>{hideFs();if(dir==='ej'&&!$('#v-translate').hidden)$('#src').focus()});
 $('#fsSay').addEventListener('click',()=>speak($('#fsSay').dataset.text||'',null));
 $('#showHelp').addEventListener('click',()=>show(HELP_EN(),HELP_JA));
@@ -1036,7 +1233,7 @@ function net(){const on=navigator.onLine!==false;$('#net').textContent=on?'オ�
 addEventListener('online',net);addEventListener('offline',net);
 
 /* ---------- start ---------- */
-$('#setBtn').innerHTML=ic('gear');
+$('#setBtn').innerHTML=ic('gear');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
 $('#mic').innerHTML=ic('mic')+'話す';
 $('#fsSay').innerHTML=ic('spk')+'読み上げる';
 $('#saveSOS').innerHTML=ic('dl')+'緊急カードを画像で保存';
