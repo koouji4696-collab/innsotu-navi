@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a5d8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="引率ナビ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>引率ナビ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, sure-footed companion for a teacher abroad — plain Japanese, big readable English.
+   IDEA: an airport departure board plus a pocket wallet of phrase cards.
+   PICTURE: the いま／つぎ board at the top — Brisbane clock, the current and next item, a countdown.
+   COLOUR and TYPE: white ground, Coral Sea blue #0a5d8c dominant, sand fields, Uluru ochre #c2401a accent; Lexend for times and English, Zen Kaku Gothic New for Japanese.
+   LAYOUT: one 760px column, sticky header, bottom tab bar; every tab opens ready to use. */
+:root{color-scheme:light;--bg:#fff;--ink:#13212b;--sub:#56656f;--line:#e1e6ea;--card:#fff;--soft:#e9f3f9;--sand:#f6f0e4;--sea:#0a5d8c;--on-sea:#fff;--board:#0a5d8c;--ochre:#c2401a;--on-ochre:#fff;--ochre-soft:#fcebe4;--focus:#c2401a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c141b;--ink:#e6edf2;--sub:#9db0bd;--line:#22313c;--card:#111c25;--soft:#13283a;--sand:#17222b;--sea:#5ab6ea;--on-sea:#06202f;--board:#0e3b5a;--ochre:#ff8458;--on-ochre:#2a0d03;--ochre-soft:#3a2119;--focus:#ffb08f}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c141b;--ink:#e6edf2;--sub:#9db0bd;--line:#22313c;--card:#111c25;--soft:#13283a;--sand:#17222b;--sea:#5ab6ea;--on-sea:#06202f;--board:#0e3b5a;--ochre:#ff8458;--on-ochre:#2a0d03;--ochre-soft:#3a2119;--focus:#ffb08f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.en,.tm,.clock b{font-family:Lexend,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+svg.i{width:22px;height:22px;flex:none}
+
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.hin{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{flex:1;line-height:1.25}
+.brand b{font-size:18px;color:var(--sea)}
+.brand span{display:block;font-size:12px;color:var(--sub)}
+.net{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--soft);color:var(--sea);white-space:nowrap}
+.net.off{background:var(--ochre-soft);color:var(--ochre)}
+main{max-width:760px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 8px;min-height:58px;font-size:12px;color:var(--sub);text-decoration:none}
+nav.tabs a[aria-current=page]{color:var(--sea);font-weight:700}
+nav.tabs a.sos{color:var(--ochre)}
+nav.tabs a.sos[aria-current=page]{font-weight:700}
+
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);color:var(--sea);display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.icon.on{color:var(--ochre)}
+.icon.on svg{fill:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn.pri{background:var(--sea);border-color:var(--sea);color:var(--on-sea)}
+.btn.sos{background:var(--ochre);border-color:var(--ochre);color:var(--on-ochre)}
+.btn.big{min-height:58px;font-size:17px;flex:1}
+.btn[disabled]{opacity:.5}
+h1.vt{font-size:20px;line-height:1.35;margin:4px 0 12px}
+h2.h2{font-size:18px;margin:26px 0 8px;line-height:1.3}
+h2.h2 small{font-size:12px;font-weight:400;color:var(--sub);margin-left:6px}
+.hint{font-size:14px;color:var(--sub);margin:8px 0}
+.notice{background:var(--sand);border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0}
+
+/* board */
+.board{background:var(--board);color:#fff;border-radius:20px;padding:18px 18px 14px;display:grid;gap:14px}
+.clocks{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.clock span{display:block;font-size:13px;opacity:.85}
+.clock b{display:block;font-weight:700;font-size:clamp(44px,13vw,60px);line-height:1;font-variant-numeric:tabular-nums}
+.clock.jp b{font-size:26px;opacity:.9}
+.clock.jp{padding-bottom:4px}
+.nn{display:grid;gap:8px}
+.nrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;background:rgba(255,255,255,.11);border:0;border-radius:14px;padding:11px 12px;color:#fff;text-align:left;cursor:pointer;width:100%}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff;color:#0a5d8c;white-space:nowrap;margin-top:2px}
+.pill.nx{background:#ffb48f;color:#3a1406}
+.nrow .ttl{font-weight:700;font-size:16px;line-height:1.35}
+.nrow .sub{font-size:13px;opacity:.88;line-height:1.4}
+.nrow .tmx{font-family:Lexend,sans-serif;font-weight:600}
+.cd{display:inline-block;font-weight:700;color:#ffd9c7}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 12px;min-height:46px;text-align:left;line-height:1.25;cursor:pointer;font-weight:700;font-size:14px}
+.chip small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--on-sea)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.85}
+
+.dayhead{margin:10px 0 2px}
+.dayhead h2{font-size:22px;line-height:1.25;margin:0}
+.dayhead .area{font-weight:700;color:var(--sea);font-size:16px}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;background:var(--sand);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:14px}
+.meta dt{color:var(--sub)}
+.meta dd{margin:0}
+.tl{list-style:none;margin:6px 0 0;padding:0}
+.it{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:12px;padding:14px 6px;border-top:1px solid var(--line)}
+.it .tm{font-weight:600;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.it .tm small{display:block;font:12px "Zen Kaku Gothic New",sans-serif;color:var(--sub);margin-top:3px}
+.it .tm.dot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--line);margin:8px 0 0 4px}
+.it h3{font-size:17px;line-height:1.4;margin:0}
+.it .pl{color:var(--sub);font-size:14px;line-height:1.45;margin-top:2px}
+.it ul{list-style:disc;margin:6px 0 0;padding-left:1.1em;font-size:15px;line-height:1.55}
+.it li{margin:3px 0}
+.it.past{opacity:.5}
+.it.cur{background:var(--soft);border-radius:14px;border-top-color:transparent}
+.it.cur h3::after{content:"いま";font-size:12px;font-weight:700;background:var(--sea);color:var(--on-sea);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.busrows{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.busrows span{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.busrows span.mine{background:var(--ochre);border-color:var(--ochre);color:var(--on-ochre);font-weight:700}
+.mytag{font-size:12px;font-weight:700;background:var(--ochre);color:var(--on-ochre);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+
+details.info{border-top:1px solid var(--line)}
+details.info:last-of-type{border-bottom:1px solid var(--line)}
+details.info summary{cursor:pointer;padding:14px 4px;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.info summary::after{content:"＋";color:var(--sea)}
+details.info[open] summary::after{content:"－"}
+details.info summary::-webkit-details-marker{display:none}
+details.info .body{padding:0 4px 16px;font-size:15px}
+details.info .body p{margin:6px 0}
+details.info ul{margin:6px 0;padding-left:1.1em}
+details.info ol{margin:6px 0;padding-left:1.4em}
+details.info ol li{margin:4px 0}
+#tGuide,#camGuide{margin-top:18px}
+.fx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.fx input{width:8em;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:17px}
+.fx output{font-family:Lexend,sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+
+/* phrases */
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;min-height:44px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--sea);color:var(--on-sea)}
+.search{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px;margin-top:10px}
+.catname{font-size:13px;color:var(--sub);margin:16px 0 2px;font-weight:700}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 8px 8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0}
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;background:none;border:0;text-align:left;cursor:pointer;padding:6px;border-radius:10px;width:100%;min-height:44px}
+.say .sp{grid-row:span 2;color:var(--sea);margin-top:3px}
+.say .e{font-family:Lexend,sans-serif;font-weight:500;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.say .j{font-size:14px;color:var(--sub);line-height:1.45}
+.acts{display:flex;gap:6px}
+.speaking .sp{animation:pulse .9s ease-in-out infinite}
+.speaking{border-color:var(--sea)!important;box-shadow:0 0 0 2px var(--sea)}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.speaking .sp{animation:none}}
+.ls{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 10px 12px;margin:8px 0}
+.ls .lab{font-size:12px;font-weight:700;color:var(--sub);margin:2px 6px}
+.ls .say.reply{background:var(--soft)}
+.ls .note{font-size:13px;color:var(--ochre);margin:6px 6px 0}
+
+/* translate */
+.lab2{display:block;font-weight:700;margin:14px 0 6px}
+textarea{width:100%;min-height:112px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);font-size:18px;line-height:1.5;resize:vertical}
+.partial{color:var(--sub);font-size:15px;min-height:0;margin-top:4px}
+.tbar{display:flex;gap:8px;margin-top:10px}
+.tbar .pri{flex:1}
+#mic.on{background:var(--ochre);border-color:var(--ochre);color:var(--on-ochre)}
+.result{border:2px solid var(--sea);border-radius:16px;padding:14px;margin:16px 0;background:var(--card)}
+.result .main{font-size:24px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.result .main.en{font-weight:500}
+.result .back{font-size:14px;color:var(--sub);margin-top:6px}
+.result .note{font-size:14px;color:var(--ochre);margin-top:6px}
+.result .acts2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.result .acts2 .btn{min-height:44px;font-size:14px;padding:0 12px}
+.rec{border-top:1px solid var(--line);padding:8px 0}
+
+/* camera */
+.camrow{display:flex;gap:10px;flex-wrap:wrap}
+.campv{margin-top:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.campv img{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.ocr .kind{font-size:13px;color:var(--sub);font-weight:700}
+.ocr .sum{font-size:18px;font-weight:700;line-height:1.5;margin:4px 0 8px}
+.caution{background:var(--ochre-soft);color:var(--ink);border-left:4px solid var(--ochre);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:15px}
+
+/* emergency */
+.sosband{background:var(--ochre);color:var(--on-ochre);border-radius:20px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.sosband p{margin:0;font-weight:700;line-height:1.4}
+.sosband small{display:block;font-weight:400;font-size:13px;opacity:.95}
+.sosband a{font-family:Lexend,sans-serif;font-weight:700;font-size:clamp(54px,17vw,76px);line-height:1;color:inherit;text-decoration:none;grid-row:span 2}
+.steps{counter-reset:s;list-style:none;padding:0;margin:8px 0}
+.steps>li{counter-increment:s;position:relative;padding:12px 0 6px 40px;border-top:1px solid var(--line)}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ochre);color:var(--on-ochre);font:700 15px/28px Lexend,sans-serif;text-align:center}
+.steps b{display:block;margin-bottom:2px}
+.steps .q{font-family:Lexend,sans-serif;font-size:15px;color:var(--sub)}
+.place{background:var(--sand);border-radius:12px;padding:10px 12px;margin:8px 0}
+.place .e{font-family:Lexend,sans-serif;font-size:16px;font-weight:500}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.contact .n{font-weight:700;line-height:1.35}
+.contact .d{font-family:Lexend,sans-serif;font-size:20px;font-weight:600;white-space:nowrap;color:var(--sea);text-decoration:none}
+.contact .s{font-size:13px;color:var(--sub);line-height:1.45}
+.contact .cbtns{display:flex;gap:6px;grid-row:span 3;align-self:center}
+.addc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.addc input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px}
+.offbox{border:2px dashed var(--line);border-radius:16px;padding:14px;margin-top:20px}
+.offbox h3{margin:0 0 6px;font-size:17px}
+.offbox ul{margin:6px 0;padding-left:1.1em;font-size:15px}
+
+/* overlays */
+.fs{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+.fs.on{display:flex}
+.fsbody{flex:1;display:flex;flex-direction:column;overflow:auto;gap:16px;padding-bottom:12px}
+.fsbody>:first-child{margin-top:auto}.fsbody>:last-child{margin-bottom:auto}
+.fs .bigen.long{font-size:clamp(24px,6.6vw,40px)}
+.fs .bigen{font-family:Lexend,sans-serif;font-weight:600;font-size:clamp(30px,8.5vw,58px);line-height:1.22;overflow-wrap:anywhere;white-space:pre-line}
+.fs .bigja{font-size:18px;color:#555;white-space:pre-line}
+.fs .fbtns{display:flex;gap:10px}
+.fs .btn{background:#fff;color:#111;border-color:#ccc}
+.fs .btn.pri{background:#0a5d8c;border-color:#0a5d8c;color:#fff}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet-in{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:12px;max-height:90vh;overflow:auto}
+.sheet-in h2{margin:0;font-size:19px}
+.sheet-in label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.sheet-in select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px;font-weight:400}
+.sheet-in .ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.sheet-in .ck input{width:22px;height:22px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#13212b;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (min-width:640px){.it{grid-template-columns:5em minmax(0,1fr)}.board{padding:22px 24px 18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="hin">
+  <div class="brand"><b>引率ナビ</b><span>高2 オーストラリア修学旅行 12/5（土）〜12/10（木）</span></div>
+  <span id="net" class="net">オンライン</span>
+  <button id="setBtn" class="icon" aria-label="設定" type="button"></button>
+</div></header>
+
+<main>
+<!-- 行程 -->
+<section id="v-schedule">
+  <div class="board" id="board">
+    <div class="clocks">
+      <div class="clock"><span>ブリスベン時間</span><b id="tAU">--:--</b></div>
+      <div class="clock jp"><span>日本時間</span><b id="tJP">--:--</b></div>
+    </div>
+    <div class="nn" id="nn"></div>
+  </div>
+  <div class="chips" id="dayChips" aria-label="日付を選ぶ"></div>
+  <div id="dayView"></div>
+  <div class="rowbtns"><button class="btn" id="saveDay" type="button" hidden></button></div>
+
+  <h2 class="h2">旅の基本情報</h2>
+  <details class="info"><summary>人数・引率・宿泊・フライト</summary><div class="body">
+    <p><b>期間</b>　2026年12月5日（土）〜10日（木）4泊6日</p>
+    <p><b>人数</b>　生徒218名＋教職員9名＋添乗員3名＝230名</p>
+    <p><b>引率</b>　有賀（学年主任）、田中（1組）、稲垣（2組）、丸山（3組）、土山（5組）、沓沢（7組）、上野（8組）、八幡（学年）、木村（本科教頭）</p>
+    <p><b>旅行会社</b>　東武トップツアーズ 立川支店（担当：安齋・小林・山本）</p>
+    <p><b>宿泊</b>　12/6・12/7 ファームステイ（2〜6名で1家庭）／12/8・12/9 ノボテル・サーファーズパラダイス（生徒2名1室、一部3名）</p>
+    <p><b>ホテル</b>　36階建て・408室。ビーチまで約150m、カビル・アベニュー（店・飲食店街）のすぐ近く。屋外プール、ランドリー、無料Wi-Fi。</p>
+    <p><b>往路</b>　QF62 成田 20:00発 → ブリスベン（約8時間40分）</p>
+    <p><b>復路</b>　QF61 ブリスベン 9:20発 → 成田 17:30着（約9時間）</p>
+    <p><b>時差</b>　ブリスベンは日本より1時間進んでいます（クイーンズランド州は夏時間なし）。</p>
+  </div></details>
+  <details class="info"><summary>お金・円換算</summary><div class="body">
+    <div class="fx"><label for="aud">A$</label><input id="aud" type="number" inputmode="decimal" step="0.01" value="20"><span>＝</span><output id="jpyOut" for="aud"></output></div>
+    <div class="fx"><label for="jpy">円</label><input id="jpy" type="number" inputmode="numeric" step="1" value="1000"><span>＝</span><output id="audOut" for="jpy"></output></div>
+    <div class="fx"><label for="rate">1 A$ ＝</label><input id="rate" type="number" inputmode="decimal" step="0.1"><span>円（しおり記載の目安：約108円）</span></div>
+    <ul><li>オーストラリアは現金で買える場面が少ないので、使えるカードを持参（しおりより）。</li><li>テーマパークはタッチ決済。</li><li>12/8の昼食代は大学生から1人A$20配布。</li></ul>
+  </div></details>
+  <details class="info"><summary>オーストラリアで禁止のサイン・マナー</summary><div class="body">
+    <ul>
+      <li><b>手の甲を向けたピースサイン（裏ピース）</b>：「ザ・フォークス」と呼ばれ、中指を立てるのと同じく相手を侮辱・挑発する意味になる。</li>
+      <li><b>公共の場で大きな音を立てる</b>：麺をすする、鼻をすするなど。</li>
+      <li><b>列への割り込み</b>。</li>
+      <li><b>赤信号での横断・横断歩道付近の斜め横断（jaywalking）</b>：道路規則違反として取り締まりの対象。</li>
+    </ul>
+  </div></details>
+  <details class="info"><summary>テーマパーク（12/9）</summary><div class="body">
+    <p><b>ムービーワールド</b>　Entertainment Rd, Oxenford QLD 4210／10:30〜17:00頃／生徒140名・バス3台</p>
+    <p><b>ドリームワールド</b>　Dreamworld Pkwy, Coomera QLD 4209／10:30〜17:00（季節・イベントで変動）／生徒78名・バス2台</p>
+    <ul><li>チケットはバス車内で配布。</li><li>現地はタッチ決済。困った時のため現地ガイドが待機。</li><li>昼食は各自。15:30 バスでホテルへ。</li></ul>
+  </div></details>
+  <details class="info"><summary>生徒への主な注意事項（しおりより）</summary><div class="body">
+    <ul>
+      <li>服装：華美・露出の多い服は不可。肩を出さない。ミニスカート・ショートパンツ不可（地味な色のレギンス重ね着なら可）。長ズボン・長袖は必携。</li>
+      <li>化粧・アクセサリー・色付きリップ・マニキュア等は厳禁。日焼け止め・帽子・サングラスは可。</li>
+      <li>パジャマ・スリッパは室内のみ。廊下に出ない。</li>
+      <li>男女の部屋の行き来は禁止。</li>
+      <li>お菓子類の持ち込みは不可（オーストラリアは食品の持ち込みに厳しい）。</li>
+      <li>空港・ホテルで指示なく勝手に飲食しない。しおりは常に携帯。Classiは各自のスマホで見られるように。</li>
+    </ul>
+  </div></details>
+</section>
+
+<!-- 会話 -->
+<section id="v-phrases" hidden>
+  <h1 class="vt">英語をタップすると読み上げます</h1>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="読み上げの速さ"><button type="button" data-speed="0" aria-pressed="true">ふつう</button><button type="button" data-speed="1" aria-pressed="false">ゆっくり</button></div>
+    <span class="hint" id="voiceName"></span>
+  </div>
+  <p class="hint">音が出ない時は、iPhoneの消音（マナーモード）を解除して音量を上げてください。</p>
+  <input type="search" class="search" id="phq" placeholder="日本語か英語で探す（例：トイレ、熱）" aria-label="フレーズを検索">
+  <div class="chips" id="catChips" aria-label="場面を選ぶ"></div>
+  <div id="phList"></div>
+</section>
+
+<!-- 翻訳 -->
+<section id="v-translate" hidden>
+  <div class="seg" role="group" aria-label="翻訳の向き" id="dirSeg"><button type="button" data-dir="je" aria-pressed="true">日本語 → 英語</button><button type="button" data-dir="ej" aria-pressed="false">英語 → 日本語</button></div>
+  <label class="lab2" for="src" id="srcLab">言いたいことを日本語で</label>
+  <textarea id="src" placeholder="例：生徒が熱を出したので病院に連れて行きたいです"></textarea>
+  <div class="partial" id="partial" aria-live="polite"></div>
+  <div class="tbar">
+    <button class="btn" id="mic" type="button" aria-pressed="false" hidden></button>
+    <button class="btn" id="clr" type="button">消す</button>
+    <button class="btn pri" id="go" type="button">翻訳する</button>
+    <a class="btn pri" id="gt" href="https://translate.google.com/" target="_blank" rel="noopener" hidden>Google翻訳で訳す</a>
+  </div>
+  <div class="notice" id="aiOff" hidden>文を入れて「Google翻訳で訳す」を押すと、Google翻訳が開いて訳が出ます（通信が必要）。電波がない時は、下の「近い会話フレーズ」か、iPhoneの「翻訳」アプリを使ってください。</div>
+  <p class="hint" id="micHint">声で入力するには：入力欄をタップし、iPhoneのキーボードにあるマイクを押して話すと文字になります。英語を声で入れるときは、先にキーボードを英語に切り替えてください。</p>
+  <div id="near"></div>
+  <button class="btn" id="askType" type="button">相手に英語で打ってもらう</button>
+  <div id="tOut"></div>
+  <details class="info" id="tGuide"><summary>iPhoneの「翻訳」アプリを使う（電波なしでも可）</summary><div class="body">
+    <p><b>出発前に1回だけ</b>：「設定」→（「アプリ」→）「翻訳」で「オンデバイスモード」をオンにし、日本語と英語をダウンロードしておくと、電波がなくても訳せます。</p>
+    <ul><li>「会話」：スマホを間に置き、日本語と英語を交互に話すとその場で訳して読み上げます。</li><li>「カメラ」：看板やメニューに向けると、訳が重なって表示されます。</li><li>Google翻訳アプリでも、言語をダウンロードしておけば電波なしで使えます。</li></ul>
+  </div></details>
+  <div id="recentBox"><h2 class="h2">最近の翻訳<small>電波がなくても見られます</small></h2>
+  <div id="recent"></div></div>
+</section>
+
+<!-- カメラ -->
+<section id="v-camera" hidden>
+  <h1 class="vt">看板・メニュー・掲示を撮ると日本語にします</h1>
+  <div class="camrow" id="camRow">
+    <label class="btn pri big" for="camIn" id="camLab"></label>
+    <label class="btn big" for="picIn">写真から選ぶ</label>
+  </div>
+  <input id="camIn" class="vh" type="file" accept="image/*" capture="environment">
+  <input id="picIn" class="vh" type="file" accept="image/*">
+  <p class="hint" id="camHint">入国カード・税関の書類・案内板・メニュー・注意書きなどに。読み取った英語はタップで読み上げられます。通信が必要です。</p>
+  <div class="notice" id="camOff" hidden>このページでは写真の読み取りは使えません。iPhoneのカメラだけで英語を訳せます（下の手順）。</div>
+  <div class="campv" id="campv" hidden><img id="camImg" alt="撮影した写真"><div><div id="camStat" aria-live="polite"></div><button class="btn" id="camStop" type="button" hidden>中止</button></div></div>
+  <div id="camOut"></div>
+  <details class="info" id="camGuide"><summary>iPhoneのカメラで英語を訳す（電波なしでも可）</summary><div class="body">
+    <ol>
+      <li>最初に1回だけ：「設定」→「一般」→「言語と地域」で「テキスト認識表示」をオンにする。</li>
+      <li>カメラアプリを英語の看板やメニューに向ける。文字が黄色い枠で囲まれたら、画面右下のボタンをタップ。</li>
+      <li>左下の「翻訳」をタップすると日本語になります。</li>
+    </ol>
+    <p>iPhoneの「翻訳」アプリの「カメラ」や、Google翻訳アプリのカメラでも同じことができます。電波なしで使うには、日本語と英語を前もってダウンロードしておきます（翻訳タブの説明を参照）。</p>
+    <p><a class="btn" href="https://translate.google.com/?sl=en&amp;tl=ja&amp;op=images" target="_blank" rel="noopener">Google翻訳（画像）を開く</a></p>
+  </div></details>
+</section>
+
+<!-- 緊急 -->
+<section id="v-emergency" hidden>
+  <div class="sosband">
+    <p>命に関わる・すぐ助けが必要<small>警察・消防・救急は共通の番号。携帯からは112でもつながります。</small></p>
+    <a href="tel:000" aria-label="000に電話">000</a>
+    <p><small>電話番号は「トリプル・ゼロ」と読みます。</small></p>
+  </div>
+  <div class="rowbtns"><button class="btn sos big" id="showHelp" type="button">相手に見せる「助けてください」カード</button></div>
+
+  <h2 class="h2">000に電話したら</h2>
+  <ol class="steps">
+    <li><b>最初に聞かれる</b><span class="q">“Police, Fire or Ambulance?”</span><div id="s1"></div></li>
+    <li><b>場所を聞かれる</b><span class="q">“Suburb and state?” ／ “Where are you?”</span>
+      <div class="chips" id="placeChips" aria-label="いまいる場所"></div>
+      <div id="placeBox"></div></li>
+    <li><b>英語が難しい時</b><div id="s3"></div></li>
+    <li><b>状況を伝える</b><div id="s4"></div></li>
+  </ol>
+
+  <h2 class="h2">連絡先</h2>
+  <div id="contacts"></div>
+  <div class="addc"><input id="cName" placeholder="名前（例：添乗員 ○○さん）" aria-label="追加する連絡先の名前"><input id="cNum" type="tel" placeholder="電話番号" aria-label="追加する電話番号"><button class="btn" id="cAdd" type="button">追加</button></div>
+  <p class="hint">添乗員さんや同僚の現地番号はここに追加しておくと、この端末に保存されます。</p>
+
+  <h2 class="h2">こんな時は</h2>
+  <details class="info"><summary>生徒の体調不良・けが</summary><div class="body"><ul>
+    <li>意識がない・呼吸がおかしい・大量出血などは迷わず <b>000</b>（Ambulance）。</li>
+    <li>受診すべきか迷う時は <b>13 HEALTH（13 43 25 84）</b>：州の看護師が24時間電話で相談に乗ります。通訳が必要なら先に TIS（131 450）へ。</li>
+    <li>学年主任・添乗員に連絡。受診時は保険証券を持参し、診断書（medical certificate）と領収書をもらう。</li>
+  </ul></div></details>
+  <details class="info"><summary>生徒が見つからない</summary><div class="body"><ul>
+    <li>最後に見た場所・時刻・服装・同じ班の生徒を確認。</li>
+    <li>学年主任・添乗員へすぐ連絡。施設ではスタッフに呼び出しを依頼（会話タブ「テーマパーク」）。</li>
+    <li>見つからない・危険が疑われる時は 000（Police）。</li>
+  </ul></div></details>
+  <details class="info"><summary>パスポートの紛失・盗難</summary><div class="body"><ul>
+    <li>添乗員・学年主任へ連絡。</li>
+    <li>警察に届け出（緊急でなければ Policelink 131 444）。</li>
+    <li>在ブリスベン日本国総領事館（07 3221 5188）で手続き。帰国便に間に合わせるため早めに。</li>
+  </ul></div></details>
+
+  <div class="offbox">
+    <h3>電波がない時のために</h3>
+    <ul>
+      <li><b>電波なしで使える</b>：行程、会話フレーズ（端末の音声で読み上げ）、この緊急ページ、最近の翻訳。ページを開いたままにしておけば機内モードでも動きます。</li>
+      <li><b>通信が必要</b>：翻訳、カメラ読み取り。</li>
+      <li>出発前に一度すべてのタブを開き、下のボタンで緊急カードを画像にして写真に保存しておくと安心です。</li>
+    </ul>
+    <p id="pwaLine" hidden></p>
+    <div class="rowbtns"><button class="btn pri" id="saveSOS" type="button" hidden></button></div>
+    <p class="hint" id="noDL" hidden>この画面では画像保存が使えません。このページのスクリーンショットを撮っておいてください。</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="画面の切り替え"><div class="in" id="tabs"></div></nav>
+
+<div class="fs" id="fs" role="dialog" aria-modal="true" aria-label="相手に見せる">
+  <div class="fsbody"><div class="bigen" id="fsEn"></div><div class="bigja" id="fsJa"></div></div>
+  <div class="fbtns"><button class="btn pri big" id="fsSay" type="button"></button><button class="btn big" id="fsClose" type="button">閉じる</button></div>
+</div>
+
+<div class="sheet" id="sheet"><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <h2 id="sheetT">設定</h2>
+  <label>英語の発音<select id="sAccent"><option value="en-AU">オーストラリア英語</option><option value="en-GB">イギリス英語</option><option value="en-US">アメリカ英語</option></select></label>
+  <label class="ck"><input type="checkbox" id="sSlow">いつもゆっくり読み上げる</label>
+  <label>担当の号車（集合・出発時刻を色で強調）<select id="sBus"><option value="0">指定しない</option><option value="1">1号車</option><option value="2">2号車</option><option value="3">3号車</option><option value="4">4号車</option><option value="5">5号車</option></select></label>
+  <label>読み上げの声<select id="sEng"><option value="auto">自動</option><option value="device">端末の音声（電波なしで使える）</option><option value="claude">Claudeの音声（通信が必要）</option></select></label>
+  <p class="hint" id="voiceInfo"></p>
+  <button class="btn" id="sTest" type="button">試しに読み上げる</button>
+  <button class="btn pri" id="sClose" type="button">閉じる</button>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.__PWA=true;</script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const LS={get(k,d){try{const v=localStorage.getItem('aus26.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('aus26.'+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({accent:'en-AU',slow:false,bus:0,engine:'auto',rate:108},LS.get('settings',{}));
+const saveS=()=>LS.set('settings',S);
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+
+const P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',trans:'<path d="M3 6h10M8 4v2M5 10c1.5 3 4 5 6 6M11 6c-1 4-4 8-7 9"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',exp:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- itinerary (しおりより) ---------- */
+const DAYS=[
+ {date:'2026-12-05',w:'土',area:'成田 → 機中',tz:9,stay:'機中泊',meals:'機内食2回（夕食・軽食）',items:[
+  {t:'16:15',title:'先生集合',pl:'成田空港 第2ターミナル 3階 北団体カウンター付近'},
+  {t:'17:00',title:'生徒集合（クラスごと）',pl:'同上',loc:'nrt',n:['集合場所の状況でクラス間が空くことあり。クラス内の実行委員が点呼・誘導','添乗員・先生方から呼びかけ、目視確認、諸注意','確認①パスポート（※モバイルバッテリー注意：機内に持ち込み・使用不可）','確認②12/4配布のケース（eチケット、ETAS控え、オーストラリア入国カード、日本税関申告書、記入例、保険証券※希望者のみ）','確認③ネームタッグ（大1枚はスーツケース、小1枚は手荷物）']},
+  {t:'',title:'移動開始 → チェックイン',n:['スーツケースを各自カウンターへ運び、チェックイン']},
+  {t:'',title:'手荷物検査・出国手続き',n:['ペットボトルは捨てる','パスポート・eチケット等を手元で確認','添乗員から出国までの案内を聞き、搭乗口へ']},
+  {t:'20:00',title:'QF62便でブリスベンへ',pl:'カンタス航空 直行便（約8時間40分）',n:['携帯は電源OFFか機内モード（モバイル通信はOFF）','一般客の迷惑にならないよう静かに','離陸後、水平飛行までリクライニング・テーブルは出さない','体調が悪くなったら前方・後方の教員か添乗員へ','時計を着陸地の時刻に合わせる（＋1時間）','オーストラリア入国カードの記入確認・黒のボールペン持参','機内食2回（夕食・軽食）']}
+ ]},
+ {date:'2026-12-06',w:'日',area:'ブリスベン → ファームステイ',tz:10,stay:'ファームステイ（2〜6名で1家庭）',meals:'朝：－／昼：ハンバーガー／夕：ステイ先',items:[
+  {t:'6:10',title:'ブリスベン空港 到着',loc:'bne',n:['パスポート・機内で記入した入国カードを準備','入国審査はキオスク（自動端末）。エラーが出ても焦らず有人カウンターへ','ターンテーブルでスーツケース受取 → トイレ休憩 → スーツケース破損確認','税関通過 → 号車ごとのガイドのところに号車ごとに集合']},
+  {t:'',title:'バス出発・ブリスベン市内観光',pl:'DFO（ウールワース・スーパーマーケット）、マウントクーサ展望台、ボタニックガーデン（各30分程度）',loc:'city',rows:[{b:[1,2,3],t:'1・2・3号車'},{b:[4,5],t:'4・5号車（15分後）'}],n:['2パターンに分かれ15分間隔で出発','パスポート確認、車酔い注意（酔いやすい生徒は酔い止め）']},
+  {t:'11:00',title:'昼食（1・2・3号車）',pl:'Mary Mae\'s（ハンバーガーメニュー）',loc:'city',bus:[1,2,3]},
+  {t:'11:15',title:'昼食（4・5号車）',pl:'Hats On Queen（ハンバーガーメニュー）',loc:'city',bus:[4,5]},
+  {t:'12:10',title:'サウスバンク',pl:'モニュメントのみ。写真撮影・観光',loc:'south'},
+  {t:'12:30',title:'ミーティングポイントへ移動',pl:'ファームステイ先とのミーティングポイント',loc:'city'},
+  {t:'14:00',c:'頃',title:'ホストファミリーと対面',loc:'farm',n:['開会式・代表生徒あいさつ、ファームステイ開始','各自ファームステイ番号を把握し、番号ごとに集合']}
+ ]},
+ {date:'2026-12-07',w:'月',area:'ファームステイ',tz:10,stay:'ファームステイ',meals:'朝・昼・夕：ステイ先',items:[
+  {t:'終日',k:'00:00',title:'ファームステイ',loc:'farm',n:['オーストラリアの人と生活体験をするチャンス。積極的にコミュニケーションを','この日に何をしたいか、ファームステイ先と話し合う']}
+ ]},
+ {date:'2026-12-08',w:'火',area:'ブリスベン → ゴールドコースト',tz:10,stay:'ノボテル・サーファーズパラダイス',meals:'朝：ステイ先／昼：現金支給（A$20）／夕：ホテル',items:[
+  {t:'',title:'ホストファミリーとお別れ',pl:'ホストファミリーの送迎でミーティングポイントへ',loc:'farm',n:['パスポート確認']},
+  {t:'8:00',title:'バス出発',loc:'farm',rows:[{b:[1,2],t:'1・2号車'},{b:[3,4],t:'3・4号車'},{b:[5],t:'5号車'}],n:['3グループに分かれて10分間隔で出発']},
+  {t:'9:30',title:'クイーンズランド大学 到着',loc:'uq',n:['到着後、バスごとに集合写真','担当の大学生と合流。大学生から昼食代1人A$20・乗車券を配布','キャンパスツアー（回り方は大学生に従う）。生徒5〜6名に大学生1名が同行']},
+  {t:'10:30',title:'シティキャット（船）でサウスバンクへ',loc:'uq'},
+  {t:'10:55',title:'サウスバンク着',pl:'クイーンズランド博物館、サウスバンク・パークランズなど見学',loc:'south',n:['その後クイーンストリートモールへ移動し、モール内などで研修']},
+  {t:'14:30',title:'ブリスベン市役所前に再集合',loc:'hall'},
+  {t:'14:40',title:'バス出発',loc:'hall',rows:[{b:[1,2],t:'1・2号車'},{b:[3,4],t:'3・4号車'},{b:[5],t:'5号車'}],n:['3グループに分かれて10分間隔で出発']},
+  {t:'16:10',title:'ホテル着',pl:'ノボテル・サーファーズパラダイス',loc:'hotel',n:['バス降車時にカードキー配布（1人1枚、部屋番号はケースに記載）']},
+  {t:'18:00',title:'夕食（ホテル内バンケットスペース）',loc:'hotel',rows:[{t:'女子 18:00〜'},{t:'男子 18:15〜'}],n:['ブッフェ：最初は各メニューを1人分ずつ取って着席','席は男女で大まかに分かれている','おかわりは全員が取り終わってから']}
+ ]},
+ {date:'2026-12-09',w:'水',area:'ゴールドコースト',tz:10,stay:'ノボテル・サーファーズパラダイス',meals:'朝：ホテル／昼：各自／夕：各自',items:[
+  {t:'6:30',title:'朝食（ホテル内バンケットスペース）',loc:'hotel',rows:[{t:'男子 6:30〜'},{t:'女子 6:45〜'},{t:'最大 8:00まで'}],n:['ブッフェ形式（前日と同じ）','カードキーの回収はない。各自なくさないよう持参']},
+  {t:'10:00',title:'バスで各テーマパークへ出発',loc:'hotel',n:['先にムービーワールド（生徒140名・バス3台）、次にドリームワールド（生徒78名・バス2台）','車内でチケット配布。現地はタッチ決済','困った時のため現地ガイドが待機']},
+  {t:'10:15',title:'ムービーワールド 到着',pl:'10:30開園',loc:'mw'},
+  {t:'10:30',title:'ドリームワールド 到着',pl:'10:30開園',loc:'dw',n:['昼食は各自']},
+  {t:'15:30',title:'バスでホテルへ',loc:'mw'},
+  {t:'16:00',title:'ホテル着 → サーファーズパラダイス班別自主研修',loc:'surf',n:['夕食は各自']},
+  {t:'19:00',title:'ホテル帰着',loc:'hotel',n:['BOX朝食を受け取ってから各部屋へ']}
+ ]},
+ {date:'2026-12-10',w:'木',area:'ブリスベン → 成田',tz:10,stay:'－',meals:'朝：BOX（各部屋）／機内食2回（昼食・軽食）',items:[
+  {t:'4:00',title:'モーニングコール',pl:'朝食は各部屋で済ませる',loc:'hotel'},
+  {t:'4:45',title:'集合',loc:'hotel',rows:[{b:[1,2],t:'1・2号車 4:45'},{b:[3,4],t:'3・4号車 4:55'},{b:[5],t:'5号車 5:05'}],n:['ツアーデスクでカードキー返却','スーツケースをバスに積み込み','パスポート確認','バスに乗車']},
+  {t:'5:00',title:'バスでブリスベン空港へ',loc:'hotel',rows:[{b:[1,2],t:'1・2号車 5:00'},{b:[3,4],t:'3・4号車 5:10'},{b:[5],t:'5号車 5:20'}]},
+  {t:'6:30',c:'頃',title:'ブリスベン空港 到着',loc:'bne',n:['チェックイン → 手荷物検査（ペットボトル等は廃棄）→ 出国審査 → 搭乗口']},
+  {t:'9:20',title:'QF61便で成田へ',pl:'カンタス航空 直行便（約9時間）',n:['税関申告書を確認','機内食2回（昼食・軽食）']},
+  {t:'17:30',c:'日本時間',tz:9,title:'成田空港 到着'},
+  {t:'18:30',c:'日本時間',tz:9,title:'入国審査 → 手荷物受取 → 税関 → 流れ解散'}
+ ]}
+];
+const ALL=[];
+DAYS.forEach((D,di)=>D.items.forEach((it,ii)=>{it.di=di;it.ii=ii;const k=it.k||(/^\d{1,2}:\d{2}$/.test(it.t)?it.t:null);if(k){const [y,m,d]=D.date.split('-').map(Number);const [h,mi]=k.split(':').map(Number);it.at=Date.UTC(y,m-1,d,h-(it.tz!=null?it.tz:D.tz),mi);ALL.push(it)}}));
+const dLab=D=>`${+D.date.slice(5,7)}/${+D.date.slice(8)}（${D.w}）`;
+const clk=(ms,tz)=>{const d=new Date(ms+tz*3600e3);return d.getUTCHours()+':'+pad(d.getUTCMinutes())};
+function left(ms){const m=Math.max(1,Math.round(ms/60000));if(m<60)return `あと${m}分`;const h=Math.floor(m/60),mm=m%60;if(h<24)return `あと${h}時間${mm?mm+'分':''}`;return `あと${Math.floor(h/24)}日${h%24?h%24+'時間':''}`}
+function state(){const now=Date.now();let cur=null,next=null;for(const it of ALL){if(it.at<=now)cur=it;else{next=it;break}}const done=now>ALL[ALL.length-1].at+3*3600e3;return{now,cur:done?null:cur,next,done}}
+
+let selDay=0;
+function renderBoard(){
+  const st=state();
+  $('#tAU').textContent=clk(st.now,10);$('#tJP').textContent=clk(st.now,9);
+  let h='';
+  if(st.done) h+=`<div class="nrow"><span class="pill">いま</span><div><div class="ttl">全日程が終了しました。おつかれさまでした。</div></div></div>`;
+  else if(!st.cur) h+=`<div class="nrow"><span class="pill">いま</span><div><div class="ttl">出発前</div><div class="sub">12/5（土）〜12/10（木）4泊6日</div></div></div>`;
+  else {const D=DAYS[st.cur.di];h+=`<button class="nrow" type="button" data-jump="${st.cur.di}-${st.cur.ii}"><span class="pill">いま</span><div><div class="ttl">${esc(st.cur.title)}</div><div class="sub"><span class="tmx">${esc(dLab(D))} ${esc(st.cur.t)}${esc(st.cur.c||'')}</span>${st.cur.pl?'　'+esc(st.cur.pl):''}</div></div></button>`}
+  if(st.next){const D=DAYS[st.next.di];h+=`<button class="nrow" type="button" data-jump="${st.next.di}-${st.next.ii}"><span class="pill nx">つぎ</span><div><div class="ttl">${esc(st.next.title)}</div><div class="sub"><span class="tmx">${esc(dLab(D))} ${esc(st.next.t)}${esc(st.next.c||'')}</span>　<span class="cd">${left(st.next.at-st.now)}</span></div>${st.next.pl?`<div class="sub">${esc(st.next.pl)}</div>`:''}</div></button>`}
+  $('#nn').innerHTML=h;
+}
+function renderChips(scroll){
+  const box=$('#dayChips');box.innerHTML=DAYS.map((D,i)=>`<button class="chip" type="button" data-day="${i}" aria-pressed="${i===selDay}">${i+1}日目 ${esc(dLab(D))}<small>${esc(D.area)}</small></button>`).join('');
+  if(scroll){const el=box.querySelector('[aria-pressed=true]');if(el)box.scrollLeft+=el.getBoundingClientRect().left-box.getBoundingClientRect().left-8}
+}
+function itemState(it,now){
+  if(it.at!=null)return it.at<=now?'past':'';
+  const D=DAYS[it.di];const nx=D.items.slice(it.ii+1).find(x=>x.at!=null);return nx&&nx.at<=now?'past':'';
+}
+function renderDay(){
+  const D=DAYS[selDay],st=state();
+  const items=D.items.map(it=>{
+    let cls=itemState(it,st.now);if(it===st.cur)cls='cur';
+    const rows=it.rows?`<div class="busrows">${it.rows.map(r=>`<span class="${r.b&&S.bus&&r.b.includes(+S.bus)?'mine':''}">${esc(r.t)}</span>`).join('')}</div>`:'';
+    const mine=it.bus&&S.bus&&it.bus.includes(+S.bus);
+    return `<li class="it ${cls}" id="it-${it.di}-${it.ii}"><div class="tm${it.t?'':' dot'}">${esc(it.t)}${it.c?`<small>${esc(it.c)}</small>`:''}</div><div><h3>${esc(it.title)}${mine?'<span class="mytag">担当号車</span>':''}</h3>${it.pl?`<div class="pl">${esc(it.pl)}</div>`:''}${it.n?`<ul>${it.n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rows}</div></li>`;
+  }).join('');
+  $('#dayView').innerHTML=`<div class="dayhead"><h2>${selDay+1}日目　${esc(dLab(D))}</h2><div class="area">${esc(D.area)}</div></div><dl class="meta"><dt>食事</dt><dd>${esc(D.meals)}</dd><dt>宿泊</dt><dd>${esc(D.stay)}</dd></dl><ol class="tl">${items}</ol>`;
+}
+function pickDay(){const st=state();selDay=st.done?5:st.cur?st.cur.di:st.next?st.next.di:0}
+
+/* ---------- money ---------- */
+function fx(){const r=parseFloat($('#rate').value)||S.rate||108;S.rate=r;saveS();const a=parseFloat($('#aud').value)||0,j=parseFloat($('#jpy').value)||0;$('#jpyOut').textContent=Math.round(a*r).toLocaleString('ja-JP')+'円';$('#audOut').textContent='A$'+(j/r).toFixed(2)}
+
+/* ---------- phrases ---------- */
+const CATS=[['basic','基本'],['listen','聞き取り'],['air','空港・機内'],['bus','バス・移動'],['hotel','ホテル'],['host','ホストファミリー'],['city','大学・街歩き'],['shop','買い物・食事'],['park','テーマパーク'],['health','体調・けが'],['trouble','困った時'],['fav','保存']];
+const PH={
+basic:[["Excuse me.","すみません（呼びかけ）"],["Sorry, could you say that again?","すみません、もう一度言ってください。"],["Could you speak more slowly, please?","もう少しゆっくり話してください。"],["Could you write it down, please?","書いてもらえますか。"],["Could you type it on my phone, please?","私のスマホに打ち込んでもらえますか。（翻訳タブで訳せます）"],["Sorry, I don't speak English very well.","すみません、英語があまり話せません。"],["Just a moment, please.","少々お待ちください。"],["OK. I understand.","わかりました。"],["Sorry, I don't understand.","すみません、わかりません。"],["Thank you so much.","本当にありがとうございます。"],["Yes, please.","はい、お願いします。"],["No, thank you.","いいえ、結構です。"],["I'm a teacher from Japan.","日本から来た教員です。"],["We're a school group from Meisei High School in Tokyo.","東京の明星高校の団体です。"],["Where are the toilets?","トイレはどこですか。"],["Could you help me, please?","手伝っていただけますか。"]],
+air:[["We're a school group. Where is the group check-in counter?","学校の団体です。団体用のチェックインカウンターはどこですか。"],["I'm one of the teachers with these students.","この生徒たちの引率教員です。"],["I'm here on a school trip. I'm a teacher.","修学旅行で来ました。教員です。"],["We're staying for four nights.","4泊します。"],["We're staying with host families on farms, and then at the Novotel Surfers Paradise.","ファームステイの後、ノボテル・サーファーズパラダイスに泊まります。"],["I have nothing to declare.","申告するものはありません。"],["The kiosk shows an error. Could you help me?","自動端末でエラーが出ました。手伝ってもらえますか。"],["One of my students' suitcases is damaged.","生徒のスーツケースが壊れています。"],["One of my students' suitcases hasn't come out.","生徒のスーツケースが出てきません。"],["Could I have some water, please?","お水をいただけますか。"],["One of my students feels sick. Could you help?","生徒が気分が悪いです。助けてもらえますか。"],["Is the flight to Brisbane boarding yet?","ブリスベン行きはもう搭乗が始まっていますか。"],["Which gate is the flight to Narita?","成田行きは何番ゲートですか。"],["Is the flight on time?","飛行機は定刻ですか。"]],
+bus:[["We're waiting for one more student.","あと生徒1人を待っています。"],["Could you wait five more minutes, please?","あと5分待ってもらえますか。"],["Everyone is here. We're ready to go.","全員そろいました。出発できます。"],["Which bus number is this?","これは何号車ですか。"],["Where is the meeting point?","集合場所はどこですか。"],["What time should we be back on the bus?","何時にバスに戻ればいいですか。"],["A student left something on the bus.","生徒がバスに忘れ物をしました。"],["Could you stop the bus, please? A student feels carsick.","バスを止めてもらえますか。生徒が車酔いです。"],["Where do we get on the CityCat ferry?","シティキャット（船）の乗り場はどこですか。"],["Which way is Brisbane City Hall?","ブリスベン市役所はどちらですか。"],["How long does it take to walk there?","歩いてどのくらいかかりますか。"],["Could you call a taxi for us, please?","タクシーを呼んでもらえますか。"]],
+hotel:[["I'm a teacher with the Meisei High School group.","明星高校の団体の教員です。"],["A room key isn't working. Could you help?","カードキーが使えません。助けてもらえますか。"],["A student has lost their room key.","生徒がカードキーをなくしました。"],["The air conditioner in a student's room isn't working.","生徒の部屋のエアコンが動きません。"],["There's no hot water in the room.","部屋でお湯が出ません。"],["Could you send someone to the room, please?","部屋に誰か来てもらえますか。"],["Could we have some more towels, please?","タオルを追加でもらえますか。"],["What's the Wi-Fi password?","Wi-Fiのパスワードは何ですか。"],["Where is the banquet room for breakfast?","朝食会場（バンケット）はどこですか。"],["Is there a pharmacy near here?","近くに薬局はありますか。（chemist とも言う）"],["If you see our students in the lobby late at night, please call me.","夜遅くロビーで生徒を見かけたら私に電話してください。"],["A student is sick. Is there a doctor we can call?","生徒が体調不良です。呼べる医者はいますか。"]],
+host:[["Hello, I'm one of the teachers from Meisei High School.","こんにちは、明星高校の教員です。"],["Thank you so much for looking after our students.","生徒をお世話いただき本当にありがとうございます。"],["How is the student doing?","生徒の様子はどうですか。"],["Is everything OK?","何も問題ありませんか。"],["Please call me if anything happens.","何かあれば電話してください。"],["Could I speak to the student, please?","生徒と話せますか。"],["Does the student need anything?","生徒に何か必要なものはありますか。"],["Please bring the students to the meeting point on Tuesday morning.","火曜の朝、生徒をミーティングポイントまで送ってください。"],["It was a wonderful experience for our students.","生徒にとって素晴らしい経験になりました。"],["We really appreciate your kindness.","ご親切に心から感謝します。"]],
+city:[["Excuse me, have you seen a Japanese student? About this tall.","すみません、日本人の生徒を見かけませんでしたか。このくらいの背です。"],["We're looking for a group of Japanese students.","日本人の生徒のグループを探しています。"],["Thank you for showing our students around today.","今日は生徒を案内してくれてありがとう。（大学生へ）"],["Could you take a photo of us, please?","写真を撮ってもらえますか。"],["Are we allowed to take photos here?","ここで写真を撮ってもいいですか。"],["Where is Queen Street Mall?","クイーンストリートモールはどこですか。"],["Where is the Queensland Museum?","クイーンズランド博物館はどこですか。"],["Where can I buy a bottle of water?","水はどこで買えますか。"],["Where are we on this map?","この地図で今どこにいますか。"],["Is it safe to walk around here?","このあたりは歩いても安全ですか。"]],
+shop:[["How can I pay?","どのように支払えますか。"],["Do you accept card?","カードは使えますか。"],["Can I pay with cash?","現金で払えますか。"],["May I have a cheeseburger, please?","チーズバーガーをください。"],["I'd like this one, please.","これをください。"],["How much is this?","これはいくらですか。"],["Is there a surcharge for paying by card?","カード払いの手数料はかかりますか。"],["Can I have a receipt, please?","レシートをください。"],["Could we pay separately?","別々に払えますか。"],["One of my students has a nut allergy. Does this contain nuts?","生徒にナッツアレルギーがあります。これにナッツは入っていますか。"],["What's in this?","これには何が入っていますか。"],["A table for six, please.","6人です（席をお願いします）。"],["Could I have some tap water, please?","お水（水道水）をいただけますか。"]],
+park:[["Where is the first aid room?","救護室はどこですか。"],["One of my students is lost. Could you make an announcement?","生徒が迷子です。呼び出しのアナウンスをしてもらえますか。"],["Where is the lost property office?","落とし物の窓口はどこですか。"],["Where is the main entrance?","正面入口はどこですか。"],["Where is the bus parking area?","バスの駐車場はどこですか。"],["What time does the park close today?","今日は何時に閉園ですか。"],["Is this ride closed today?","このアトラクションは今日休止ですか。"],["Where can we refill our water bottles?","水筒に水を入れられる場所はどこですか。"]],
+health:[["One of my students feels sick.","生徒の一人が体調不良です。"],["The student has a fever.","熱があります。"],["The student has a stomachache.","お腹が痛いそうです。"],["The student has a headache.","頭が痛いそうです。"],["The student feels dizzy.","めまいがするそうです。"],["The student may have heatstroke.","熱中症かもしれません。"],["The student has bad sunburn.","ひどい日焼けです。"],["The student was bitten or stung by an insect.","虫に刺されました。"],["The student hurt their ankle.","足首をけがしました。"],["The student is having an allergic reaction.","アレルギー反応が出ています。"],["Where is the nearest hospital?","最寄りの病院はどこですか。"],["Does the student need to see a doctor?","医者に診てもらう必要がありますか。"],["We have travel insurance.","海外旅行保険に入っています。"],["Could I have a medical certificate and a receipt, please?","診断書と領収書をください。（保険請求に必要）"]],
+trouble:[["Help!","助けて！"],["Please call an ambulance!","救急車を呼んでください！"],["Please call the police!","警察を呼んでください！"],["One of my students is missing.","生徒の一人が行方不明です。"],["I've lost my passport.","パスポートをなくしました。"],["A student has lost their passport.","生徒がパスポートをなくしました。"],["Someone has stolen my bag.","バッグを盗まれました。"],["I need a Japanese interpreter, please.","日本語の通訳をお願いします。"],["Please call this number.","この番号に電話してください。"],["I'm lost. Where am I?","道に迷いました。ここはどこですか。"],["Please contact the Japanese Consulate-General in Brisbane.","在ブリスベン日本国総領事館に連絡してください。"]]
+};
+const LISTEN=[
+["What's the purpose of your visit?","訪問の目的は？（入国審査）","A school trip. I'm a teacher.","修学旅行です。教員です。"],
+["How long are you staying in Australia?","オーストラリアに何日いますか？","Four nights.","4泊です。"],
+["Do you have anything to declare?","申告するものはありますか？","No, nothing.","いいえ、ありません。","食品や薬などを持っている時は必ず申告（Yes）して見せる。"],
+["Are you carrying any food?","食べ物を持っていますか？","No, I'm not.","いいえ、持っていません。","持っている時は “Yes.” と答えて見せる。"],
+["Can I see your passport, please?","パスポートを見せてください。","Here you are.","どうぞ。"],
+["Window or aisle?","窓側と通路側、どちらにしますか？","Aisle, please.","通路側でお願いします。"],
+["Chicken or beef?","チキンとビーフ、どちらにしますか？","Chicken, please.","チキンをお願いします。"],
+["Is this your bag?","これはあなたのバッグですか？","Yes, it's mine.","はい、私のです。"],
+["Can I help you?","何かお困りですか？","Yes, please. We're looking for the meeting point.","はい。集合場所を探しています。"],
+["Where are you from?","どこから来ましたか？","We're from Tokyo, Japan.","日本の東京から来ました。"],
+["Are you all together?","皆さん一緒（団体）ですか？","Yes, we're one school group.","はい、一つの学校の団体です。"],
+["How are you going?","調子どう？（オーストラリア流のあいさつ）","Good, thanks. How are you?","元気です。あなたは？"],
+["No worries.","大丈夫ですよ／どういたしまして（よく使う決まり文句）","Thanks a lot.","ありがとうございます。"],
+["Cheers!","ありがとう！（お礼の意味で使うことが多い）","Cheers.","どうも。"],
+["See you this arvo.","今日の午後に会いましょう（arvo＝afternoon）","See you then.","ではその時に。"],
+["Eat in or takeaway?","店内で食べますか、持ち帰りですか？","Eat in, please.","店内でお願いします。"],
+["Just tap your card there.","カードをそこにタッチしてください。","OK, thank you.","わかりました、ありがとう。"],
+["Would you like a bag?","袋はいりますか？","No, thanks.","いいえ、大丈夫です。","袋は有料のことが多い。"],
+["Would you like a receipt?","レシートはいりますか？","Yes, please.","はい、お願いします。"],
+["Anything else?","ほかにご注文は？","That's all, thanks.","以上です、ありがとう。"],
+["Sorry, we're closed.","すみません、閉店（終了）です。","OK, thank you.","わかりました。"]
+];
+let FAV=LS.get('fav',[]);
+const isFav=en=>FAV.some(f=>f.en===en);
+function toggleFav(en,ja){if(isFav(en))FAV=FAV.filter(f=>f.en!==en);else FAV.unshift({en,ja});LS.set('fav',FAV);toast(isFav(en)?'保存しました（会話タブ「保存」）':'保存から外しました')}
+const sayBtn=(en,ja,cls='')=>`<button class="say ${cls}" type="button" data-say="${esc(en)}"><span class="sp">${ic('spk')}</span><span class="e">${esc(en)}</span><span class="j">${esc(ja)}</span></button>`;
+const phCard=(en,ja)=>`<div class="ph">${sayBtn(en,ja)}<div class="acts"><button class="icon" type="button" data-show="${esc(en)}" data-ja="${esc(ja)}" aria-label="大きく表示して見せる">${ic('exp')}</button><button class="icon${isFav(en)?' on':''}" type="button" data-fav="${esc(en)}" data-ja="${esc(ja)}" aria-label="保存">${ic('star')}</button></div></div>`;
+const lsCard=r=>`<div class="ls"><div class="lab">聞こえてくる英語</div>${sayBtn(r[0],r[1])}<div class="lab">こう返す</div>${sayBtn(r[2],r[3],'reply')}${r[4]?`<p class="note">${esc(r[4])}</p>`:''}</div>`;
+let cat='basic';
+function renderCats(){$('#catChips').innerHTML=CATS.map(([k,n])=>`<button class="chip" type="button" data-cat="${k}" aria-pressed="${k===cat}">${esc(n)}</button>`).join('')}
+function renderPh(){
+  const q=$('#phq').value.trim().toLowerCase();let h='';
+  if(q){
+    for(const [k,n] of CATS){
+      let list='';
+      if(k==='listen')list=LISTEN.filter(r=>r.join(' ').toLowerCase().includes(q)).map(lsCard).join('');
+      else if(k==='fav')continue;
+      else list=PH[k].filter(r=>(r[0]+' '+r[1]).toLowerCase().includes(q)).map(r=>phCard(r[0],r[1])).join('');
+      if(list)h+=`<div class="catname">${esc(n)}</div>`+list;
+    }
+    if(!h)h='<p class="hint">見つかりませんでした。翻訳タブで自由に訳せます。</p>';
+  } else if(cat==='listen'){h='<p class="hint">相手がよく言う英語です。音を聞いて耳を慣らし、返事もタップで流せます。</p>'+LISTEN.map(lsCard).join('')}
+  else if(cat==='fav'){h=FAV.length?FAV.map(f=>phCard(f.en,f.ja)).join(''):'<p class="hint">星ボタンで保存したフレーズと翻訳がここに並びます。電波がなくても使えます。</p>'}
+  else h=PH[cat].map(r=>phCard(r[0],r[1])).join('');
+  $('#phList').innerHTML=h;
+}
+
+/* ---------- speech ---------- */
+let VOICES=[],TTS=null,speakingEl=null;
+const hasSS='speechSynthesis' in window;
+const norm=l=>String(l).replace('_','-').toLowerCase();
+function loadVoices(){try{VOICES=(speechSynthesis.getVoices()||[]).filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}showVoice()}
+function pickVoice(){const a=S.accent.toLowerCase();return VOICES.find(v=>norm(v.lang)===a&&v.localService)||VOICES.find(v=>norm(v.lang)===a)||VOICES.find(v=>norm(v.lang)==='en-gb')||VOICES.find(v=>norm(v.lang)==='en-us')||VOICES[0]||null}
+function useClaude(){return !!TTS&&(S.engine==='claude'||(S.engine==='auto'&&(!hasSS||VOICES.length===0)))}
+function showVoice(){const v=pickVoice();const t=useClaude()?'Claudeの音声（通信が必要）':v?`端末の声：${v.name}（${v.lang}）`:hasSS?'端末の英語音声を探しています':'端末に読み上げ機能がありません';const a=$('#voiceInfo'),b=$('#voiceName');if(a)a.textContent='いまの設定：'+t;if(b)b.textContent=t}
+if(hasSS){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function mark(el,on){if(speakingEl&&speakingEl!==el)speakingEl.classList.remove('speaking');speakingEl=on?el:null;if(el)el.classList.toggle('speaking',on)}
+function speak(text,el,slow){
+  const rate=(slow||S.slow)?0.72:0.95;
+  if(!useClaude()&&hasSS){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang=S.accent;u.rate=rate;u.onend=()=>mark(el,false);u.onerror=()=>mark(el,false);mark(el,true);speechSynthesis.speak(u);return}catch(e){}}
+  if(TTS){mark(el,true);TTS.speak(text,{language:'en',rate:Math.max(.7,rate)}).catch(e=>{if(e&&e.code==='not_granted')TTS=null;else if(e&&e.code==='rate_limited')toast('少し待ってからもう一度')}).finally(()=>mark(el,false));return}
+  toast('この端末では読み上げできません。画面の英語を見せてください');
+}
+
+/* ---------- full-screen show ---------- */
+function show(en,ja){$('#fsEn').textContent=en;$('#fsEn').classList.toggle('long',en.length>70);$('#fsJa').textContent=ja||'';$('#fsSay').dataset.text=en;$('#fs').classList.add('on');$('#fsClose').focus()}
+function hideFs(){$('#fs').classList.remove('on')}
+
+/* ---------- Claude capabilities ---------- */
+const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+let SAMPLE,IMG=null,DICT=null,DL=null,listening=false;
+const ERR={not_granted:'この画面ではClaudeの利用が許可されていません。',sampling_disabled:'このアカウントでは使えません。',not_declared:'この画面では使えません。',capability_disabled:'この画面では使えません。',capability_removed:'この画面では使えません。',rate_limited:'使いすぎの制限中です。少し待ってからもう一度。',session_expired:'Claudeに再ログインしてください。',refused:'この内容は訳せませんでした。言い方を変えてください。',empty_completion:'うまく訳せませんでした。短く区切ってもう一度。',invalid_json:'うまく訳せませんでした。もう一度押してください。',image_rejected:'この写真は読み込めませんでした。別の写真で。',images_unavailable:'この画面では写真を送れません。',upstream_error:'通信エラーです。電波を確認してもう一度。'};
+const errMsg=e=>(e&&ERR[e.code])||'うまくいきませんでした。もう一度お試しください。';
+const HARD=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+function aiReady(){
+  if(SAMPLE===undefined){toast('準備中です。数秒後にもう一度');return false}
+  if(!SAMPLE){applyAI();toast('Google翻訳か、iPhoneの翻訳アプリを使ってください');return false}
+  if(navigator.onLine===false){toast('オフラインです。翻訳には通信が必要です');return false}
+  return true;
+}
+function applyAI(){const ai=!!SAMPLE,cm=!!(SAMPLE&&IMG);$('#aiOff').hidden=ai;$('#go').hidden=!ai;$('#gt').hidden=ai;$('#camOff').hidden=cm;$('#camRow').hidden=!cm;$('#camHint').hidden=!cm;if(!ai)$('#tGuide').open=true;$('#recentBox').hidden=!ai&&!RECENT.length;if(!cm)$('#camGuide').open=true}
+cap('sample').then(async s=>{SAMPLE=s;if(s){try{const l=await s.limits();IMG=l.images||null}catch(e){IMG=null}}applyAI()});
+cap('tts').then(t=>{TTS=t;if(!t){const o=document.querySelector('#sEng option[value=claude]');if(o)o.remove();if(S.engine==='claude'){S.engine='auto';saveS()}}showVoice()});
+cap('downloads').then(d=>{DL=d;const ok=!!d||!window.claude;$('#saveDay').hidden=!ok;$('#saveSOS').hidden=!ok;$('#noDL').hidden=ok});
+cap('dictation').then(d=>{DICT=d;if(!d)return;$('#mic').hidden=false;
+  d.onPartial(({text})=>{$('#partial').textContent=text});
+  d.onFinal(({text})=>{const ta=$('#src');const sep=dir==='ej'&&ta.value&&!/\s$/.test(ta.value)?' ':'';ta.value+=sep+text;$('#partial').textContent=''});
+  d.onState(({state})=>{listening=state==='listening';$('#mic').classList.toggle('on',listening);$('#mic').setAttribute('aria-pressed',String(listening));$('#mic').innerHTML=ic('mic')+(listening?'止める':'話す')});
+});
+
+/* ---------- translate ---------- */
+let dir='je',tCtl=null,RECENT=LS.get('recent',[]);
+function setDir(d){dir=d;document.querySelectorAll('#dirSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dir===d)));$('#srcLab').textContent=d==='je'?'言いたいことを日本語で':'相手の英語（打ってもらう・声で入れる）';$('#src').placeholder=d==='je'?'例：生徒が熱を出したので病院に連れて行きたいです':'Type here in English.';$('#src').lang=d==='je'?'ja':'en';updGT();renderNear()}
+const promptJE=t=>`You are an interpreter for a Japanese high-school teacher who is leading a school trip in Queensland, Australia (Brisbane, farm stays with host families, the Gold Coast). The teacher does not speak English well.
+Translate the Japanese below into short, natural, polite spoken English that a local Australian will understand. Use simple words. Keep the teacher's meaning; if it is ambiguous, choose the most likely meaning for this situation. The text may come from voice input and contain recognition errors: infer the intended meaning.
+Reply with only JSON: {"en":"the English","back_ja":"the English translated back into natural Japanese, so the teacher can check the meaning","note_ja":"a short note in Japanese only if something important (ambiguity, politeness), otherwise an empty string"}
+Japanese:
+"""${t}"""`;
+const promptEJ=t=>`A local person in Australia said or typed the English below to a Japanese high-school teacher who is leading a school trip (Brisbane, farm stays, Gold Coast). The teacher does not speak English well. The text may come from voice input and contain recognition errors: infer the intended meaning.
+Translate it into natural Japanese. Then suggest up to 3 short, simple English replies the teacher could say back, each with its Japanese meaning.
+Reply with only JSON: {"ja":"the Japanese translation","replies":[{"en":"reply","ja":"Japanese meaning"}],"note_ja":"a short note in Japanese if there is anything to be careful about (numbers, times, money, safety), otherwise an empty string"}
+English:
+"""${t}"""`;
+async function doTranslate(){
+  const src=$('#src').value.trim();if(!src){toast('訳したい文を入れてください');$('#src').focus();return}
+  if(!aiReady())return;
+  if(tCtl)tCtl.abort();const ctl=tCtl=new AbortController();const d=dir;
+  const go=$('#go');go.disabled=true;go.textContent='翻訳中…';
+  $('#tOut').innerHTML='<div class="result"><div class="hint">翻訳しています…</div></div>';
+  try{
+    const r=await SAMPLE.json(d==='je'?promptJE(src):promptEJ(src),{modelTier:'quick',signal:ctl.signal});
+    if(!r||typeof r!=='object')throw{code:'invalid_json'};
+    const rec=d==='je'?{d,src,en:String(r.en||''),ja:String(r.back_ja||''),note:String(r.note_ja||'')}:{d,src,ja:String(r.ja||''),replies:Array.isArray(r.replies)?r.replies.slice(0,3).map(x=>({en:String(x&&x.en||''),ja:String(x&&x.ja||'')})).filter(x=>x.en):[],note:String(r.note_ja||'')};
+    if(d==='je'&&!rec.en)throw{code:'invalid_json'};
+    if(d==='ej'&&!rec.ja)throw{code:'invalid_json'};
+    renderResult(rec);RECENT=[rec,...RECENT.filter(x=>!(x.src===src&&x.d===d))].slice(0,15);LS.set('recent',RECENT);renderRecent();
+  }catch(e){
+    if(e&&e.code==='cancelled')return;
+    $('#tOut').innerHTML=`<div class="result"><div class="note">${esc(errMsg(e))}</div></div>`;
+    if(e&&HARD.includes(e.code)){SAMPLE=null;applyAI()}
+  }finally{if(tCtl===ctl){go.disabled=false;go.textContent='翻訳する'}}
+}
+function resultHTML(r,compact){
+  if(r.d==='je')return `<div class="result">${compact?`<div class="hint">${esc(r.src)}</div>`:''}<button class="say" type="button" data-say="${esc(r.en)}"><span class="sp">${ic('spk')}</span><span class="e main en">${esc(r.en)}</span></button>${r.ja?`<div class="back">意味の確認：${esc(r.ja)}</div>`:''}${r.note?`<div class="note">${esc(r.note)}</div>`:''}<div class="acts2"><button class="btn" type="button" data-say="${esc(r.en)}" data-slow="1">${ic('spk')}ゆっくり</button><button class="btn pri" type="button" data-show="${esc(r.en)}" data-ja="${esc(r.src)}">${ic('exp')}相手に見せる</button><button class="btn" type="button" data-copy="${esc(r.en)}">${ic('copy')}コピー</button><button class="btn${isFav(r.en)?' on':''}" type="button" data-fav="${esc(r.en)}" data-ja="${esc(r.src)}">${ic('star')}保存</button></div></div>`;
+  return `<div class="result">${compact?`<div class="hint en">${esc(r.src)}</div>`:''}<div class="main">${esc(r.ja)}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}${r.replies&&r.replies.length?`<div class="lab2">こう返せます（タップで読み上げ）</div>${r.replies.map(x=>phCard(x.en,x.ja)).join('')}`:''}<div class="acts2"><button class="btn" type="button" data-say="${esc(r.src)}">${ic('spk')}元の英語を聞く</button><button class="btn" type="button" data-fav="${esc(r.src)}" data-ja="${esc(r.ja)}">${ic('star')}保存</button></div></div>`;
+}
+function renderResult(r){$('#tOut').innerHTML=resultHTML(r,false)}
+function renderRecent(){$('#recent').innerHTML=RECENT.length?RECENT.map((r,i)=>`<div class="rec">${resultHTML(r,true)}<button class="btn" type="button" data-delrec="${i}">${ic('trash')}削除</button></div>`).join(''):'<p class="hint">まだありません。</p>'}
+
+/* ---------- offline helpers: Google link & nearby phrases ---------- */
+function updGT(){const t=$('#src').value.trim();const [sl,tl]=dir==='je'?['ja','en']:['en','ja'];$('#gt').href=`https://translate.google.com/?sl=${sl}&tl=${tl}${t?'&text='+encodeURIComponent(t):''}&op=translate`}
+const STOP=new Set("a an the is are am was i you we they he she it to of in on at this that be do does did please can could would will my our your me us for and or with there here what where how".split(' '));
+const bi=s=>{s=String(s).toLowerCase().replace(/[\s、。，．！？!?,.「」『』（）()…・ー〜~：:]/g,'');const g=new Set();for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));for(const c of s)if(/[\u4e00-\u9fff]/.test(c))g.add('k'+c);if(s.length===1)g.add(s);return g};
+const wd=s=>new Set((String(s).toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!STOP.has(w)));
+let NEAR=null,IDF=null;
+function buildNear(){
+  NEAR=[];const add=(en,ja,ls)=>NEAR.push({en,ja,ls,gj:bi(ja),ge:wd(en)});
+  for(const k in PH)for(const r of PH[k])add(r[0],r[1]);for(const r of LISTEN)add(r[0],r[1],r);for(const r of [...S1,...S3,...S4])add(r[0],r[1]);
+  const df=new Map();for(const p of NEAR)for(const x of [...p.gj,...p.ge])df.set(x,(df.get(x)||0)+1);
+  const N=NEAR.length;IDF=x=>Math.log((N+1)/((df.get(x)||0)+1))+1;
+}
+const sim=(A,B)=>{if(!A.size||!B.size)return 0;let n=0,a=0,b=0;for(const x of A){const w=IDF(x)**2;a+=w;if(B.has(x))n+=w}for(const x of B)b+=IDF(x)**2;return n/Math.sqrt(a*b)};
+function renderNear(){
+  const t=$('#src').value.trim();if(!t){$('#near').innerHTML='';return}
+  if(!NEAR)buildNear();
+  const q=dir==='je'?bi(t):wd(t);
+  const top=NEAR.map(p=>[sim(q,dir==='je'?p.gj:p.ge),p]).filter(x=>x[0]>=.18).sort((a,b)=>b[0]-a[0]).slice(0,4);
+  $('#near').innerHTML=top.length?`<div class="lab2">近い会話フレーズ<small class="hint">　電波なしでも使えます</small></div>`+top.map(([,p])=>p.ls&&dir==='ej'?lsCard(p.ls):phCard(p.en,p.ja)).join(''):'';
+}
+let nearT=0;
+$('#src').addEventListener('input',()=>{updGT();clearTimeout(nearT);nearT=setTimeout(renderNear,180)});
+
+/* ---------- camera OCR ---------- */
+let cCtl=null;
+const OCR=`This photo was taken by a Japanese high-school teacher who is leading a school trip in Queensland, Australia. It probably shows a sign, menu, notice, form, ticket, receipt or label. The teacher does not read English well.
+Read the English text in the photo and explain it in Japanese.
+Reply with only JSON:
+{"kind_ja":"何の写真か（例：案内板、メニュー、入国カード）","summary_ja":"要点を1〜3文の自然な日本語で","caution_ja":"禁止事項・料金・時刻・締切など注意すべき点。なければ空文字","lines":[{"en":"the English text as written","ja":"natural Japanese translation"}]}
+Keep "lines" to the meaningful text in reading order (at most 25). If no English text is readable, return "lines":[] and say so in summary_ja.`;
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b||file}catch(e){return file}
+}
+async function doOCR(file){
+  if(!file)return;
+  if(SAMPLE===undefined){toast('準備中です。数秒後にもう一度');return}
+  if(!SAMPLE||!IMG){applyAI();toast('iPhoneのカメラで訳す手順を見てください');return}
+  if(navigator.onLine===false){toast('オフラインです。読み取りには通信が必要です');return}
+  if(cCtl)cCtl.abort();const ctl=cCtl=new AbortController();
+  $('#campv').hidden=false;const img=$('#camImg');try{if(img.dataset.url)URL.revokeObjectURL(img.dataset.url)}catch(e){}const u=URL.createObjectURL(file);img.src=u;img.dataset.url=u;
+  $('#camStat').textContent='読み取っています…（10秒ほど）';$('#camStop').hidden=false;$('#camOut').innerHTML='';
+  try{
+    const blob=await shrink(file);
+    const r=await SAMPLE.json(OCR,{images:[blob],modelTier:'quick',signal:ctl.signal});
+    if(!r||typeof r!=='object')throw{code:'invalid_json'};
+    const lines=Array.isArray(r.lines)?r.lines.filter(x=>x&&x.en).slice(0,25):[];
+    $('#camStat').textContent='読み取りました';
+    $('#camOut').innerHTML=`<div class="result ocr"><div class="kind">${esc(r.kind_ja||'')}</div><div class="sum">${esc(r.summary_ja||'')}</div>${r.caution_ja?`<div class="caution">${esc(r.caution_ja)}</div>`:''}${lines.length?`<div class="lab2">英語と訳（タップで読み上げ）</div>${lines.map(x=>phCard(String(x.en),String(x.ja||''))).join('')}`:''}</div>`;
+  }catch(e){
+    if(e&&e.code==='cancelled'){$('#camStat').textContent='中止しました';return}
+    $('#camStat').textContent=errMsg(e);
+    if(e&&HARD.includes(e.code)){SAMPLE=null;applyAI()}
+  }finally{if(cCtl===ctl)$('#camStop').hidden=true}
+}
+
+/* ---------- emergency ---------- */
+const PLACES={
+ nrt:{ja:'成田空港',en:'Narita Airport, Terminal 2',sub:'Narita, Chiba, Japan'},
+ bne:{s:'Brisbane Airport',ja:'ブリスベン空港',en:'Brisbane Airport, International Terminal',sub:'Brisbane Airport, Queensland'},
+ city:{s:'Brisbane city',ja:'ブリスベン市内',en:'Brisbane city',sub:'Brisbane, Queensland'},
+ farm:{ja:'ファームステイ先',en:'my host family\'s farm',sub:'',farm:1},
+ uq:{s:'The University of Queensland, St Lucia',ja:'クイーンズランド大学',en:'The University of Queensland, St Lucia campus',sub:'St Lucia, Queensland'},
+ south:{s:'South Bank, Brisbane',ja:'サウスバンク',en:'South Bank Parklands',sub:'South Brisbane, Queensland'},
+ hall:{s:'Brisbane City Hall, King George Square',ja:'ブリスベン市役所前',en:'Brisbane City Hall, King George Square, 64 Adelaide Street',sub:'Brisbane City, Queensland'},
+ hotel:{s:'Novotel Surfers Paradise hotel',ja:'ホテル（ノボテル）',en:'the Novotel Surfers Paradise hotel, corner of Surfers Paradise Boulevard and Hanlan Street',sub:'Surfers Paradise, Queensland'},
+ mw:{s:'Movie World, Oxenford',ja:'ムービーワールド',en:'Warner Bros. Movie World, Entertainment Road',sub:'Oxenford, Queensland'},
+ dw:{s:'Dreamworld, Coomera',ja:'ドリームワールド',en:'Dreamworld, Dreamworld Parkway',sub:'Coomera, Queensland'},
+ surf:{s:'Cavill Avenue, Surfers Paradise',ja:'サーファーズパラダイスの街',en:'Cavill Avenue, near the beach',sub:'Surfers Paradise, Queensland'}
+};
+const PORDER=['bne','city','south','farm','uq','hall','hotel','mw','dw','surf'];
+let place=null;
+function autoPlace(){const st=state();const it=st.cur||st.next;return (it&&it.loc&&it.loc!=='nrt')?it.loc:'hotel'}
+const placeLines=k=>{const p=PLACES[k];return p.farm?[["I'm at a farm stay. My host family knows the address.","ファームステイ中です。住所はホストファミリーが知っています。"],["Could you talk to my host family, please?","ホストファミリーと話してもらえますか。"]]:[[`${p.sub}.`,`${p.ja}の地区名と州（“Suburb and state?” への答え）`],[`We are at ${p.en}, ${p.sub}.`,`いま${p.ja}にいます。`]]};
+function renderPlace(){
+  $('#placeChips').innerHTML=PORDER.map(k=>`<button class="chip" type="button" data-place="${k}" aria-pressed="${k===place}">${esc(PLACES[k].ja)}</button>`).join('');
+  const L=placeLines(place);$('#placeBox').innerHTML=L.map(r=>phCard(r[0],r[1])).join('');
+}
+const S1=[["Ambulance, please.","救急をお願いします。"],["Police, please.","警察をお願いします。"],["Fire, please.","消防をお願いします。"]];
+const S3=[["I need a Japanese interpreter, please.","日本語の通訳をお願いします。"],["I don't speak English well. Please speak slowly.","英語が苦手です。ゆっくり話してください。"]];
+const S4=[["A student is unconscious.","生徒の意識がありません。"],["A student is not breathing.","生徒が息をしていません。"],["A student is bleeding badly.","生徒がひどく出血しています。"],["A student is having a severe allergic reaction.","生徒に重いアレルギー反応が出ています。"],["A student has hit their head.","生徒が頭を打ちました。"],["A student has a very high fever.","生徒が高熱です。"],["A student is missing.","生徒が行方不明です。"],["The student is sixteen years old.","生徒は16歳です。"],["The student is seventeen years old.","生徒は17歳です。"]];
+const CONTACTS=[
+ {n:'有賀先生（学年主任）現地携帯',d:'0415 385 223',tel:'+61415385223',s:'海外からは +61 415 385 223（しおり記載「61-41-538-5223」）'},
+ {n:'明星高校（学校）',d:'+81 42-368-5115',tel:'+81423685115',s:'日本国内表記 042-368-5115'},
+ {n:'ノボテル・サーファーズパラダイス',d:'(07) 5579 3499',tel:'+61755793499',s:'12/8・12/9の宿泊先'},
+ {n:'在ブリスベン日本国総領事館',d:'(07) 3221 5188',tel:'+61732215188',s:'パスポート紛失・事件・事故の相談。Level 17, 12 Creek Street, Brisbane'},
+ {n:'通訳サービス TIS National',d:'131 450',tel:'131450',s:'24時間。音声案内で “Japanese” と言うと通訳につながる'},
+ {n:'13 HEALTH（看護師の電話相談）',d:'13 43 25 84',tel:'13432584',s:'クイーンズランド州・24時間。受診すべきか迷う時'},
+ {n:'警察（緊急でない時）Policelink',d:'131 444',tel:'131444',s:'盗難・紛失の届け出など'},
+ {n:'Gold Coast University Hospital',d:'1300 744 284',tel:'1300744284',s:'救急外来24時間。1 Hospital Blvd, Southport（救急の入口は Hollows Way）'}
+];
+let MYC=LS.get('contacts',[]);
+function renderContacts(){
+  const all=[...CONTACTS,...MYC.map((c,i)=>({n:c.n,d:c.d,tel:c.d.replace(/[^\d+]/g,''),s:'自分で追加した連絡先',mine:i}))];
+  $('#contacts').innerHTML=all.map(c=>`<div class="contact"><div class="n">${esc(c.n)}</div><div class="cbtns"><a class="icon" href="tel:${esc(c.tel)}" aria-label="${esc(c.n)}に電話">${ic('phone')}</a><button class="icon" type="button" data-copy="${esc(c.d)}" aria-label="番号をコピー">${ic('copy')}</button>${c.mine!=null?`<button class="icon" type="button" data-delc="${c.mine}" aria-label="削除">${ic('trash')}</button>`:''}</div><a class="d" href="tel:${esc(c.tel)}">${esc(c.d)}</a><div class="s">${esc(c.s)}</div></div>`).join('');
+}
+const HELP_EN=()=>{const p=PLACES[place];return `Please help me.\nI am a school teacher from Japan.\nI don't speak English well.\nPlease call 000, or call our group leader:\n+61 415 385 223${p.farm?'':`\nWe are at: ${p.s}, Queensland.`}`};
+const HELP_JA='助けてください。日本から来た教員です。英語が苦手です。000か、学年主任（+61 415 385 223）に電話してください。';
+
+/* ---------- images for offline ---------- */
+const CF='"Hiragino Sans","Hiragino Kaku Gothic ProN","Zen Kaku Gothic New","Noto Sans JP",sans-serif';
+function wrap(x,text,maxW){const out=[];for(const para of String(text).split('\n')){const toks=para.match(/[\x21-\x7E]+\s*|\s+|[^\x00-\x7F]/g)||[''];let line='';for(const t of toks){const test=line+t;if(x.measureText(test).width>maxW&&line.trim()){out.push(line.trimEnd());line=t.trimStart()}else line=test}out.push(line)}return out}
+function drawCard(blocks){
+  const W=1080,M=64,c=document.createElement('canvas');c.width=W;c.height=7000;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,W,7000);x.textBaseline='top';let y=56;
+  for(const b of blocks){
+    const s=b.s||32,lh=Math.round(s*1.42),ind=b.ind||0;x.font=`${b.w||400} ${s}px ${b.en?'Lexend,"Helvetica Neue",Arial,':''}${CF}`;
+    const lines=wrap(x,b.t,W-M*2-ind-(b.bg?40:0));
+    if(b.bg){const h=lines.length*lh+36;x.fillStyle=b.bg;x.beginPath();const r=22,X=M,Y=y,w=W-M*2;x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();y+=18}
+    x.fillStyle=b.c||'#13212b';
+    for(const l of lines){x.fillText(l,M+ind+(b.bg?20:0),y);y+=lh}
+    y+=(b.bg?18:0)+(b.g!=null?b.g:10);
+  }
+  const o=document.createElement('canvas');o.width=W;o.height=Math.min(7000,y+48);o.getContext('2d').drawImage(c,0,0);return o;
+}
+function blobOf(cv){const u=cv.toDataURL('image/png');const b=atob(u.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/png'})}
+async function saveCanvas(cv,name){
+  let blob;try{blob=blobOf(cv)}catch(e){blob=null}
+  if(!blob){toast('画像を作れませんでした');return}
+  if(!DL){
+    try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});toast('「画像を保存」を選ぶと写真アプリに入ります');return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast('画像を保存しました')}catch(e){toast('保存できませんでした。スクリーンショットを撮ってください')}
+    return;
+  }
+  try{await DL.save({filename:name,data:blob});toast('保存しました。写真アプリやファイルから見られます')}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='rate_limited'){toast('少し待ってからもう一度');return}toast('この画面では保存できません。スクリーンショットを撮ってください')}
+}
+function dayImage(){
+  const D=DAYS[selDay];const b=[{t:`${selDay+1}日目　${dLab(D)}\n${D.area}`,s:44,w:700,c:'#0a5d8c'},{t:`食事：${D.meals}\n宿泊：${D.stay}`,s:28,c:'#56656f',g:24}];
+  for(const it of D.items){b.push({t:`${it.t?it.t+(it.c?'（'+it.c+'）':'')+'　':''}${it.title}`,s:34,w:700,g:4});if(it.pl)b.push({t:it.pl,s:27,c:'#56656f',ind:30,g:4});if(it.rows)b.push({t:it.rows.map(r=>r.t).join('　／　'),s:27,c:'#c2401a',ind:30,g:4});if(it.n)b.push({t:it.n.map(n=>'・'+n).join('\n'),s:27,ind:30,g:4});b.push({t:' ',s:12,g:6})}
+  b.push({t:'引率ナビ（しおりより作成）　緊急 000／有賀先生 0415 385 223',s:24,c:'#56656f'});
+  saveCanvas(drawCard(b),`koutei-day${selDay+1}.png`);
+}
+function sosImage(){
+  const p=PLACES[place];
+  const b=[{t:'緊急カード',s:46,w:700,c:'#c2401a',g:4},{t:'命に関わる時は 000（携帯からは112も可）　警察・消防・救急 共通',s:30,w:700,g:22},
+    {t:HELP_EN(),s:40,w:600,en:1,bg:'#fcebe4',g:22},
+    {t:'000で最初に聞かれる：Police, Fire or Ambulance? → “Ambulance, please.”\n場所を聞かれる：Suburb and state? → '+(p.farm?'“My host family knows the address.”':`“${p.sub}.”`)+'\n通訳：“I need a Japanese interpreter, please.”',s:28,g:22},
+    {t:'連絡先',s:34,w:700,c:'#0a5d8c',g:6},
+    {t:[...CONTACTS,...MYC.map(c=>({n:c.n,d:c.d}))].map(c=>`${c.n}　${c.d}`).join('\n'),s:29},
+  ];
+  saveCanvas(drawCard(b),'kinkyu-card.png');
+}
+
+/* ---------- routing & tabs ---------- */
+const VIEWS=[['schedule','行程','cal'],['phrases','会話','chat'],['translate','翻訳','trans'],['camera','カメラ','cam'],['emergency','緊急','sos']];
+$('#tabs').innerHTML=VIEWS.map(([k,n,i])=>`<a href="#${k}" data-v="${k}"${k==='emergency'?' class="sos"':''}>${ic(i)}<span>${n}</span></a>`).join('');
+function route(){
+  const h=location.hash.slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'schedule';
+  for(const [k] of VIEWS){$('#v-'+k).hidden=k!==v;const a=document.querySelector(`#tabs a[data-v="${k}"]`);if(k===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  if(v==='emergency'&&!placeTouched){place=autoPlace();renderPlace()}
+  if(v==='schedule')renderChips(true);
+  window.scrollTo(0,0);
+}
+let placeTouched=false;
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.say!=null){speak(t.dataset.say,t.closest('.ph')||t.closest('.say')||t,!!t.dataset.slow);return}
+  if(t.dataset.show!=null){show(t.dataset.show,t.dataset.ja);return}
+  if(t.dataset.fav!=null){toggleFav(t.dataset.fav,t.dataset.ja||'');t.classList.toggle('on',isFav(t.dataset.fav));if(cat==='fav'&&!$('#v-phrases').hidden)renderPh();return}
+  if(t.dataset.copy!=null){const v=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));else toast('コピーできませんでした');return}
+  if(t.dataset.day!=null){selDay=+t.dataset.day;renderChips();renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;return}
+  if(t.dataset.jump!=null){const [d,i]=t.dataset.jump.split('-').map(Number);selDay=d;renderChips(true);renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;const el=document.getElementById(`it-${d}-${i}`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}
+  if(t.dataset.cat!=null){cat=t.dataset.cat;$('#phq').value='';renderCats();renderPh();return}
+  if(t.dataset.speed!=null){S.slow=t.dataset.speed==='1';saveS();syncSpeed();return}
+  if(t.dataset.dir!=null){setDir(t.dataset.dir);return}
+  if(t.dataset.place!=null){place=t.dataset.place;placeTouched=true;renderPlace();return}
+  if(t.dataset.delrec!=null){RECENT.splice(+t.dataset.delrec,1);LS.set('recent',RECENT);renderRecent();return}
+  if(t.dataset.delc!=null){MYC.splice(+t.dataset.delc,1);LS.set('contacts',MYC);renderContacts();return}
+});
+function syncSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.speed==='1')===!!S.slow)));$('#sSlow').checked=!!S.slow}
+$('#phq').addEventListener('input',renderPh);
+$('#go').addEventListener('click',doTranslate);
+$('#src').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();doTranslate()}});
+$('#clr').addEventListener('click',()=>{$('#src').value='';$('#partial').textContent='';$('#tOut').innerHTML='';$('#src').focus()});
+$('#mic').addEventListener('click',()=>{if(!DICT)return;if(listening){DICT.stop().catch(()=>{});return}DICT.start().catch(e=>{if(e&&e.code==='not_granted'){$('#mic').hidden=true;toast('マイクが使えません。キーボードの音声入力を使ってください')}else if(e&&e.code!=='dismissed')toast('音声入力を始められませんでした')})});
+$('#askType').addEventListener('click',()=>{setDir('ej');$('#src').value='';show('Could you type your message here, please?\nI will translate it into Japanese.','相手に見せてから「閉じる」を押し、スマホを渡して英語で入力してもらいます。')});
+$('#camLab').innerHTML=ic('cam')+'カメラで撮る';
+$('#camIn').addEventListener('change',e=>{doOCR(e.target.files[0]);e.target.value=''});
+$('#picIn').addEventListener('change',e=>{doOCR(e.target.files[0]);e.target.value=''});
+$('#camStop').addEventListener('click',()=>{if(cCtl)cCtl.abort()});
+$('#fsClose').addEventListener('click',()=>{hideFs();if(dir==='ej'&&!$('#v-translate').hidden)$('#src').focus()});
+$('#fsSay').addEventListener('click',()=>speak($('#fsSay').dataset.text||'',null));
+$('#showHelp').addEventListener('click',()=>show(HELP_EN(),HELP_JA));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideFs();closeSheet()}});
+$('#cAdd').addEventListener('click',()=>{const n=$('#cName').value.trim(),d=$('#cNum').value.trim();if(!n||!d){toast('名前と番号を入れてください');return}MYC.push({n,d});LS.set('contacts',MYC);$('#cName').value='';$('#cNum').value='';renderContacts();toast('追加しました')});
+$('#saveDay').addEventListener('click',dayImage);
+$('#saveSOS').addEventListener('click',sosImage);
+['aud','jpy','rate'].forEach(id=>$('#'+id).addEventListener('input',fx));
+/* settings */
+function openSheet(){$('#sAccent').value=S.accent;$('#sSlow').checked=!!S.slow;$('#sBus').value=String(S.bus||0);$('#sEng').value=S.engine;showVoice();$('#sheet').classList.add('on');$('#sAccent').focus()}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#setBtn').addEventListener('click',openSheet);
+$('#sClose').addEventListener('click',closeSheet);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#sAccent').addEventListener('change',e=>{S.accent=e.target.value;saveS();showVoice()});
+$('#sSlow').addEventListener('change',e=>{S.slow=e.target.checked;saveS();syncSpeed()});
+$('#sBus').addEventListener('change',e=>{S.bus=+e.target.value;saveS();renderDay()});
+$('#sEng').addEventListener('change',e=>{S.engine=e.target.value;saveS();showVoice()});
+$('#sTest').addEventListener('click',e=>speak("Hello! I'm a teacher from Japan. Nice to meet you.",e.currentTarget));
+/* online status */
+function net(){const on=navigator.onLine!==false;$('#net').textContent=on?'オンライン':'オフライン';$('#net').classList.toggle('off',!on)}
+addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- start ---------- */
+$('#setBtn').innerHTML=ic('gear');
+$('#mic').innerHTML=ic('mic')+'話す';
+$('#fsSay').innerHTML=ic('spk')+'読み上げる';
+$('#saveSOS').innerHTML=ic('dl')+'緊急カードを画像で保存';
+$('#rate').value=S.rate||108;
+pickDay();renderChips(true);renderDay();renderBoard();
+$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;
+fx();renderCats();renderPh();syncSpeed();setDir('je');renderRecent();
+place=autoPlace();$('#s1').innerHTML=S1.map(r=>phCard(r[0],r[1])).join('');$('#s3').innerHTML=S3.map(r=>phCard(r[0],r[1])).join('');$('#s4').innerHTML=S4.map(r=>phCard(r[0],r[1])).join('');renderPlace();renderContacts();
+net();route();addEventListener('hashchange',route);
+if(window.__PWA){const sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);const pl=$('#pwaLine');pl.hidden=false;pl.innerHTML=sa?'<b>ホーム画面から開いています。</b>電波がなくても、このアイコンから開けます。':'<b>ホーム画面に追加しておくと</b>、電波がなくてもアイコンから開けます（Safariの共有ボタン →「ホーム画面に追加」）。'}
+setInterval(()=>{renderBoard();if(!$('#v-schedule').hidden&&!document.hidden){const st=state();const curId=st.cur?`it-${st.cur.di}-${st.cur.ii}`:'';const el=document.querySelector('.it.cur');if((el&&el.id)!==curId&&st.cur&&st.cur.di===selDay)renderDay()}},20000);
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
