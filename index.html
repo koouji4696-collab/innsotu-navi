@@ -274,6 +274,42 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
 .bigpic{font-size:72px;line-height:1;color:#111}
 .bigpic svg{width:80px;height:120px}
 .bigpic .numpic{font-size:72px}
+/* weather */
+.wxrow{display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.11);border:0;border-radius:14px;padding:10px 12px;color:#fff;text-align:left;cursor:pointer;min-height:48px}
+.wxrow .wi{font-size:26px;line-height:1}
+.wxrow .wt{font-family:Lexend,sans-serif;font-weight:700;font-size:22px}
+.wxrow .wd{flex:1;font-size:14px;line-height:1.35}
+.wxrow .more{font-size:12px;opacity:.85;white-space:nowrap}
+.uv{display:inline-block;border-radius:8px;padding:1px 7px;font-weight:700;font-size:12px;white-space:nowrap;color:#111}
+.uv-l{background:#9ad29a}.uv-m{background:#f6d66b}.uv-h{background:#f6a45a}.uv-vh{background:#ef6a55;color:#fff}.uv-x{background:#a45fd0;color:#fff}
+.dwx{display:grid;gap:6px;margin:8px 0 2px}
+.dwx button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer;min-height:44px;font-size:14px}
+.dwx .wn{font-weight:700;color:var(--sea)}
+.dwx .tt{font-family:Lexend,sans-serif;font-weight:600}
+.wxin{max-width:640px}
+.wxhead{display:flex;align-items:center;justify-content:space-between}
+.wxnow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:4px}
+.wxbig{font-size:64px;line-height:1}
+.wxt{font-family:Lexend,sans-serif;font-weight:700;font-size:48px;line-height:1}
+.wxt small{font-size:22px}
+.wxmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;align-items:center}
+.wxtime{font-size:12px;color:var(--sub)}
+.adv{margin:4px 0;padding:10px 12px 10px 28px;background:var(--ochre-soft);border-radius:12px;font-size:14px}
+.adv li{margin:2px 0}
+.wxin h3{margin:8px 0 0;font-size:16px}
+.hours{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.hr{flex:none;width:58px;display:grid;justify-items:center;gap:2px;border-radius:12px;background:var(--soft);padding:8px 2px;font-size:12px}
+.hr .hi{font-size:22px;line-height:1.1}
+.hr .ht{font-family:Lexend,sans-serif;font-weight:700;font-size:15px}
+.hr .hp{color:#1a73e8;font-weight:700}
+.wxdays{display:grid;gap:6px}
+.wday{display:grid;grid-template-columns:4.6em auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.wday.stay{border-color:var(--sea);background:var(--soft)}
+.wday .dd{font-weight:700;line-height:1.25}
+.wday .dd small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+.wday .di{font-size:24px}
+.wday .tt{font-family:Lexend,sans-serif;font-weight:600;white-space:nowrap}
+.wday .rp{color:#1a73e8;font-weight:700;white-space:nowrap}
 /* overlays */
 .fs{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
 .fs.on{display:flex}
@@ -313,6 +349,7 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
       <div class="clock"><span>ブリスベン時間</span><b id="tAU">--:--</b></div>
       <div class="clock jp"><span>日本時間</span><b id="tJP">--:--</b></div>
     </div>
+    <button class="wxrow" id="wxRow" type="button"></button>
     <div class="nn" id="nn"></div>
   </div>
   <div class="chips" id="dayChips" aria-label="日付を選ぶ"></div>
@@ -520,6 +557,14 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
   <button class="btn pri" id="sClose" type="button">閉じる</button>
 </div></div>
 
+<div class="sheet" id="wxSheet"><div class="sheet-in wxin" role="dialog" aria-modal="true" aria-labelledby="wxT">
+  <div class="wxhead"><h2 id="wxT">現地の天気</h2><button class="icon" id="wxClose" type="button" aria-label="閉じる"></button></div>
+  <div class="seg" id="wxSeg" role="group" aria-label="場所"><button type="button" data-wxl="bne" aria-pressed="true">ブリスベン</button><button type="button" data-wxl="gc" aria-pressed="false">ゴールドコースト</button><button type="button" data-wxl="nrt" aria-pressed="false">成田</button></div>
+  <div id="wxBody"></div>
+  <button class="btn" id="wxRefresh" type="button">最新の予報にする</button>
+  <p class="hint">天気データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）。UV指数は予報モデルによる目安です。一度取得した予報は電波がなくても表示されます。</p>
+</div></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>window.__PWA=true;</script>
@@ -535,7 +580,7 @@ const saveS=()=>LS.set('settings',S);
 let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 
-const P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',trans:'<path d="M3 6h10M8 4v2M5 10c1.5 3 4 5 6 6M11 6c-1 4-4 8-7 9"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',exp:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
+const P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',trans:'<path d="M3 6h10M8 4v2M5 10c1.5 3 4 5 6 6M11 6c-1 4-4 8-7 9"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',exp:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------- itinerary (しおりより) ---------- */
@@ -647,7 +692,7 @@ function renderDay(){
     const mine=it.bus&&S.bus&&it.bus.includes(+S.bus);
     return `<li class="it ${cls}" id="it-${it.di}-${it.ii}"><div class="tm${it.t?'':' dot'}">${esc(it.t)}${it.c?`<small>${esc(it.c)}</small>`:''}</div><div><h3>${esc(it.title)}${mine?'<span class="mytag">担当号車</span>':''}</h3>${it.pl?`<div class="pl">${esc(it.pl)}</div>`:''}${it.n?`<ul>${it.n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rows}${it.pts?`<button class="btn maplink" type="button" data-mapgo="${it.di}:${it.pts[0]}">${ic('pin')}地図で見る</button>`:''}</div></li>`;
   }).join('');
-  $('#dayView').innerHTML=`<div class="dayhead"><h2>${selDay+1}日目　${esc(dLab(D))}</h2><div class="area">${esc(D.area)}</div></div><dl class="meta"><dt>食事</dt><dd>${esc(D.meals)}</dd><dt>宿泊</dt><dd>${esc(D.stay)}</dd></dl><ol class="tl">${items}</ol>`;
+  $('#dayView').innerHTML=`<div class="dayhead"><h2>${selDay+1}日目　${esc(dLab(D))}</h2><div class="area">${esc(D.area)}</div></div><dl class="meta"><dt>食事</dt><dd>${esc(D.meals)}</dd><dt>宿泊</dt><dd>${esc(D.stay)}</dd></dl>${dayWxHTML(selDay)}<ol class="tl">${items}</ol>`;
 }
 function pickDay(){const st=state();selDay=st.done?5:st.cur?st.cur.di:st.next?st.next.di:0}
 
@@ -864,7 +909,7 @@ function speak(text,el,slow){
 
 /* ---------- full-screen show ---------- */
 function show(en,ja,pic){$('#fsPic').innerHTML=pic!=null?pic:(SBAR&&SBAR.en===en?SBAR.picHTML:'');$('#fsEn').textContent=en;$('#fsEn').classList.toggle('long',en.length>70);$('#fsJa').textContent=ja||'';$('#fsSay').dataset.text=en;$('#fs').classList.add('on');$('#fsClose').focus()}
-function hideFs(){$('#fs').classList.remove('on');$('#ansFs').classList.remove('on')}
+function hideFs(){$('#fs').classList.remove('on');$('#ansFs').classList.remove('on');$('#wxSheet').classList.remove('on')}
 
 /* ---------- Claude capabilities ---------- */
 const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -1156,6 +1201,69 @@ function where(){
   },err=>{$('#whereBox').innerHTML=`<p class="hint">${esc(geoErr(err))}</p>`},{enableHighAccuracy:true,maximumAge:30000,timeout:25000});
 }
 
+/* ---------- weather (Open-Meteo, no key) ---------- */
+const WXL={bne:{n:'ブリスベン',ll:[-27.47,153.02]},gc:{n:'ゴールドコースト',ll:[-28.00,153.43]},nrt:{n:'成田',ll:[35.77,140.39]}};
+const WXK=['bne','gc','nrt'];
+const DAYWX=[['nrt'],['bne'],['bne'],['bne','gc'],['gc'],['gc','nrt']];
+let WX=LS.get('wx',null),wxLoc='bne',wxBusy=false;
+const WMO=c=>c===0?['☀️','快晴']:c===1?['🌤️','晴れ']:c===2?['⛅','晴れ時々くもり']:c===3?['☁️','くもり']:(c===45||c===48)?['🌫️','霧']:(c>=51&&c<=57)?['🌦️','霧雨']:(c===61||c===66)?['🌦️','小雨']:c===63?['🌧️','雨']:(c===65||c===67)?['🌧️','強い雨']:(c>=71&&c<=77)?['🌨️','雪']:c===80?['🌦️','にわか雨']:c===81?['🌧️','にわか雨（強め）']:c===82?['⛈️','激しいにわか雨']:(c===85||c===86)?['🌨️','にわか雪']:c>=95?['⛈️','雷雨']:['🌡️','－'];
+const uvCls=u=>u>=11?'uv-x':u>=8?'uv-vh':u>=6?'uv-h':u>=3?'uv-m':'uv-l';
+const uvLab=u=>u>=11?'極端に強い':u>=8?'非常に強い':u>=6?'強い':u>=3?'中程度':'弱い';
+const uvB=u=>`<span class="uv ${uvCls(u)}">UV ${Math.round(u)} ${uvLab(u)}</span>`;
+const r0=x=>Math.round(x);
+function wxSlim(x){return{off:x.utc_offset_seconds,cur:x.current,h:x.hourly,d:x.daily}}
+async function wxFetch(force){
+  if(wxBusy)return;if(navigator.onLine===false){if(force)toast('オフラインです。保存した予報を表示しています');return}
+  if(!force&&WX&&Date.now()-WX.t<30*60e3)return;
+  wxBusy=true;
+  const lat=WXK.map(k=>WXL[k].ll[0]).join(','),lon=WXK.map(k=>WXL[k].ll[1]).join(',');
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,uv_index&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=auto&forecast_days=10`;
+  try{const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();const arr=Array.isArray(j)?j:[j];if(arr.length<WXK.length)throw 0;const d={};WXK.forEach((k,i)=>d[k]=wxSlim(arr[i]));WX={t:Date.now(),d};LS.set('wx',WX);renderWx();if(force)toast('最新の予報にしました')}
+  catch(e){if(force)toast('天気を取得できませんでした。電波を確認してください')}
+  finally{wxBusy=false}
+}
+const locStamp=off=>{const d=new Date(Date.now()+off*1000);return{date:`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`,hour:`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}`,hm:`${d.getUTCHours()}:${pad(d.getUTCMinutes())}`}};
+function wxNow(k){
+  const x=WX&&WX.d[k];if(!x)return null;const ls=locStamp(x.off);
+  const fresh=Date.now()-WX.t<90*60e3&&x.cur;
+  if(fresh)return{t:x.cur.temperature_2m,a:x.cur.apparent_temperature,c:x.cur.weather_code,uv:x.cur.uv_index,hum:x.cur.relative_humidity_2m,wind:x.cur.wind_speed_10m,hm:ls.hm,fresh:true};
+  const i=x.h.time.findIndex(t=>t.startsWith(ls.hour));if(i<0)return null;
+  return{t:x.h.temperature_2m[i],a:x.h.apparent_temperature[i],c:x.h.weather_code[i],uv:x.h.uv_index[i],hm:ls.hm,fresh:false};
+}
+function wxDay(k,date){const x=WX&&WX.d[k];if(!x)return null;const i=x.d.time.indexOf(date);if(i<0)return null;return{c:x.d.weather_code[i],tmax:x.d.temperature_2m_max[i],tmin:x.d.temperature_2m_min[i],rain:x.d.precipitation_probability_max[i],uv:x.d.uv_index_max[i]}}
+function advice(t,rain,uv,code){const a=[];if(uv>=8)a.push('紫外線が非常に強い：帽子・サングラス・日焼け止め（2時間ごとに塗り直し）');else if(uv>=6)a.push('紫外線が強い：帽子と日焼け止めを');if(t>=30)a.push('暑い：こまめに水分補給。熱中症に注意');else if(t<=15)a.push('寒い：上着を用意');if(rain>=50)a.push('雨の可能性が高い：傘・雨具を');if(code>=95)a.push('雷雨の予報：屋外では早めに建物の中へ');return a}
+function wxNowLoc(){const st=state();const it=st.cur;if(!it||st.done)return 'bne';const D=DAYS[it.di];if(it.di===0||(it.tz===9))return 'nrt';return ['hotel','mw','dw','surf'].includes(it.loc)?'gc':'bne'}
+function renderWxRow(){
+  const k=wxNowLoc(),n=wxNow(k),row=$('#wxRow');if(!row)return;row.dataset.wxl=k;
+  if(!n){row.innerHTML=`<span class="wi">🌤️</span><span class="wd">${esc(WXL[k].n)}の天気は、電波のある時に取得します</span><span class="more">詳しく</span>`;return}
+  const [e,dsc]=WMO(n.c);row.innerHTML=`<span class="wi">${e}</span><span class="wt">${r0(n.t)}℃</span><span class="wd">${esc(WXL[k].n)}　${esc(dsc)}<br><span style="white-space:nowrap">体感${r0(n.a)}℃</span> ${uvB(n.uv)}</span><span class="more">詳しく</span>`;
+}
+function dayWxHTML(di){
+  if(!WX)return '';const D=DAYS[di];
+  const rows=DAYWX[di].map(k=>{const w=wxDay(k,D.date);if(!w)return '';const [e,dsc]=WMO(w.c);return `<button type="button" data-wxl="${k}" data-wxopen="1"><span class="wn">${esc(WXL[k].n)}</span><span>${e} ${esc(dsc)}</span><span class="tt">${r0(w.tmax)}° / ${r0(w.tmin)}°</span><span>雨${w.rain==null?'－':w.rain+'%'}</span>${uvB(w.uv)}</button>`}).join('');
+  return rows?`<div class="dwx" aria-label="この日の天気予報">${rows}</div>`:'';
+}
+function renderWxSheet(){
+  document.querySelectorAll('#wxSeg [data-wxl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxl===wxLoc)));
+  const k=wxLoc,x=WX&&WX.d[k],n=wxNow(k);
+  if(!x||!n){$('#wxBody').innerHTML='<p class="notice">まだ予報を取得していません。電波のある所で「最新の予報にする」を押してください。</p>';return}
+  const [e,dsc]=WMO(n.c);const ls=locStamp(x.off);const today=wxDay(k,ls.date);
+  const got=new Date(WX.t);const gotS=`${got.getMonth()+1}/${got.getDate()} ${got.getHours()}:${pad(got.getMinutes())}`;
+  let h=`<div class="wxnow"><div class="wxbig">${e}</div><div><div class="wxt">${r0(n.t)}<small>℃</small></div><div>${esc(dsc)}　体感 ${r0(n.a)}℃</div></div></div>`;
+  h+=`<div class="wxmeta">${uvB(n.uv)}${n.hum!=null?`<span>湿度 ${n.hum}%</span>`:''}${n.wind!=null?`<span>風 ${r0(n.wind)}km/h</span>`:''}</div>`;
+  h+=`<div class="wxtime">現地時間 ${esc(ls.hm)} の${n.fresh?'天気':'予報'}（${esc(gotS)} 取得${Date.now()-WX.t>6*3600e3?'・古い予報です':''}）</div>`;
+  const adv=today?advice(today.tmax,today.rain,today.uv,today.c):[];
+  if(adv.length)h+=`<ul class="adv">${adv.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`;
+  const i0=x.h.time.findIndex(t=>t.startsWith(ls.hour));
+  if(i0>=0){h+='<h3>この先12時間</h3><div class="hours">'+x.h.time.slice(i0,i0+12).map((t,j)=>{const i=i0+j;const [ee]=WMO(x.h.weather_code[i]);return `<div class="hr"><span>${+t.slice(11,13)}時</span><span class="hi">${ee}</span><span class="ht">${r0(x.h.temperature_2m[i])}°</span><span class="hp">${x.h.precipitation_probability[i]==null?'':x.h.precipitation_probability[i]+'%'}</span></div>`}).join('')+'</div>'}
+  const days=DAYS.map((D,di)=>({D,di,w:wxDay(k,D.date)})).filter(o=>o.w);
+  if(days.length){h+='<h3>旅行中の予報</h3><div class="wxdays">'+days.map(({D,di,w})=>{const [ee,dd]=WMO(w.c);const stay=DAYWX[di].includes(k);return `<div class="wday${stay?' stay':''}"><div class="dd">${esc(dLab(D))}<small>${stay?'滞在地':(di+1)+'日目'}</small></div><span class="di">${ee}</span><div><div>${esc(dd)}</div>${uvB(w.uv)}</div><div><div class="tt">${r0(w.tmax)}° / ${r0(w.tmin)}°</div><div class="rp">雨 ${w.rain==null?'－':w.rain+'%'}</div></div></div>`}).join('')+'</div>'}
+  else h+='<p class="hint">旅行の日付の予報は、出発が近づくと表示されます。</p>';
+  $('#wxBody').innerHTML=h;
+}
+function renderWx(){renderWxRow();if(!$('#v-schedule').hidden)renderDay();if($('#wxSheet').classList.contains('on'))renderWxSheet()}
+function openWx(k){wxLoc=k||wxNowLoc();renderWxSheet();$('#wxSheet').classList.add('on');$('#wxClose').focus();wxFetch(false)}
+
 /* ---------- routing & tabs ---------- */
 const VIEWS=[['schedule','行程','cal'],['map','地図','pin'],['phrases','会話','chat'],['translate','翻訳','trans'],['camera','カメラ','cam'],['emergency','緊急','sos']];
 $('#tabs').innerHTML=VIEWS.map(([k,n,i])=>`<a href="#${k}" data-v="${k}"${k==='emergency'?' class="sos"':''}>${ic(i)}<span>${n}</span></a>`).join('');
@@ -1183,6 +1291,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.copy!=null){const v=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));else toast('コピーできませんでした');return}
   if(t.dataset.day!=null){selDay=+t.dataset.day;renderChips();renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;return}
   if(t.dataset.jump!=null){const [d,i]=t.dataset.jump.split('-').map(Number);selDay=d;renderChips(true);renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;const el=document.getElementById(`it-${d}-${i}`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}
+  if(t.id==='wxRow'){openWx(t.dataset.wxl);return}
+  if(t.dataset.wxopen!=null){openWx(t.dataset.wxl);return}
+  if(t.dataset.wxl!=null&&t.closest('#wxSeg')){wxLoc=t.dataset.wxl;renderWxSheet();return}
   if(t.dataset.mday!=null){mapDay=+t.dataset.mday;renderMapChips();renderPlist();drawMap(true);return}
   if(t.dataset.focus!=null){focusOn(t.dataset.focus);return}
   if(t.dataset.mapgo!=null){const [d,k]=t.dataset.mapgo.split(':');mapDay=+d;pendingFocus=k;if(location.hash==='#map')ensureMap();else location.hash='map';return}
@@ -1213,6 +1324,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideFs();closeSheet
 $('#cAdd').addEventListener('click',()=>{const n=$('#cName').value.trim(),d=$('#cNum').value.trim();if(!n||!d){toast('名前と番号を入れてください');return}MYC.push({n,d});LS.set('contacts',MYC);$('#cName').value='';$('#cNum').value='';renderContacts();toast('追加しました')});
 $('#saveDay').addEventListener('click',dayImage);
 $('#locBtn').addEventListener('click',geoStart);
+$('#wxClose').addEventListener('click',()=>$('#wxSheet').classList.remove('on'));
+$('#wxSheet').addEventListener('click',e=>{if(e.target.id==='wxSheet')$('#wxSheet').classList.remove('on')});
+$('#wxRefresh').addEventListener('click',()=>wxFetch(true));
 $('#fitBtn').addEventListener('click',()=>{if(LM)fitMap()});
 $('#whereBtn').addEventListener('click',where);
 $('#saveSOS').addEventListener('click',sosImage);
@@ -1230,10 +1344,10 @@ $('#sEng').addEventListener('change',e=>{S.engine=e.target.value;saveS();showVoi
 $('#sTest').addEventListener('click',e=>speak("Hello! I'm a teacher from Japan. Nice to meet you.",e.currentTarget));
 /* online status */
 function net(){const on=navigator.onLine!==false;$('#net').textContent=on?'オンライン':'オフライン';$('#net').classList.toggle('off',!on)}
-addEventListener('online',net);addEventListener('offline',net);
+addEventListener('online',()=>{net();wxFetch(false)});addEventListener('offline',net);
 
 /* ---------- start ---------- */
-$('#setBtn').innerHTML=ic('gear');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
+$('#setBtn').innerHTML=ic('gear');$('#wxClose').innerHTML=ic('x');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
 $('#mic').innerHTML=ic('mic')+'話す';
 $('#fsSay').innerHTML=ic('spk')+'読み上げる';
 $('#saveSOS').innerHTML=ic('dl')+'緊急カードを画像で保存';
@@ -1243,8 +1357,9 @@ $('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;
 fx();renderCats();renderPh();syncSpeed();setDir('je');renderRecent();
 place=autoPlace();$('#s1').innerHTML=S1.map(r=>phCard(r[0],r[1])).join('');$('#s3').innerHTML=S3.map(r=>phCard(r[0],r[1])).join('');$('#s4').innerHTML=S4.map(r=>phCard(r[0],r[1])).join('');renderPlace();renderContacts();
 net();route();addEventListener('hashchange',route);
+renderWxRow();wxFetch(false);setInterval(()=>wxFetch(false),30*60e3);
 if(window.__PWA){const sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);const pl=$('#pwaLine');pl.hidden=false;pl.innerHTML=sa?'<b>ホーム画面から開いています。</b>電波がなくても、このアイコンから開けます。':'<b>ホーム画面に追加しておくと</b>、電波がなくてもアイコンから開けます（Safariの共有ボタン →「ホーム画面に追加」）。'}
-setInterval(()=>{renderBoard();if(!$('#v-schedule').hidden&&!document.hidden){const st=state();const curId=st.cur?`it-${st.cur.di}-${st.cur.ii}`:'';const el=document.querySelector('.it.cur');if((el&&el.id)!==curId&&st.cur&&st.cur.di===selDay)renderDay()}},20000);
+setInterval(()=>{renderBoard();renderWxRow();if(!$('#v-schedule').hidden&&!document.hidden){const st=state();const curId=st.cur?`it-${st.cur.di}-${st.cur.ii}`:'';const el=document.querySelector('.it.cur');if((el&&el.id)!==curId&&st.cur&&st.cur.di===selDay)renderDay()}},20000);
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
