@@ -310,6 +310,23 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
 .wday .di{font-size:24px}
 .wday .tt{font-family:Lexend,sans-serif;font-weight:600;white-space:nowrap}
 .wday .rp{color:#1a73e8;font-weight:700;white-space:nowrap}
+/* しおりPDF */
+.pdfv{position:fixed;inset:0;z-index:64;background:#2f3a43;display:none;flex-direction:column}
+.pdfv.on{display:flex}
+.pvhead{background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:grid;gap:8px}
+.pvtop{display:flex;align-items:center;gap:10px}
+.pvtop b{font-size:18px}
+.pvtop .hint{flex:1;margin:0}
+.pvbar{display:flex;gap:8px;align-items:center}
+.pvbar select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--card);font-size:16px}
+.pvbar .btn{min-width:44px;padding:0 12px}
+.pvpages{flex:1;overflow:auto;position:relative;padding:10px 8px calc(env(safe-area-inset-bottom) + 20px);-webkit-overflow-scrolling:touch}
+.pvpage{position:relative;margin:0 auto 10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.pvpage canvas{display:block}
+.pvno{position:absolute;right:6px;bottom:6px;z-index:1;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:6px;padding:1px 6px}
+.pvmsg{color:#fff;text-align:center;padding:40px 16px;line-height:1.7}
+.pvmsg a{color:#ffd9c7}
+.pvlink{margin-top:8px;min-height:44px;font-size:14px;padding:0 12px}
 /* overlays */
 .fs{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
 .fs.on{display:flex}
@@ -352,6 +369,7 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
     <button class="wxrow" id="wxRow" type="button"></button>
     <div class="nn" id="nn"></div>
   </div>
+  <div class="rowbtns"><button class="btn" id="openShiori" type="button"></button></div>
   <div class="chips" id="dayChips" aria-label="日付を選ぶ"></div>
   <div id="dayView"></div>
   <div class="rowbtns"><button class="btn" id="saveDay" type="button" hidden></button></div>
@@ -565,6 +583,14 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
   <p class="hint">天気データ：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>（CC BY 4.0）。UV指数は予報モデルによる目安です。一度取得した予報は電波がなくても表示されます。</p>
 </div></div>
 
+<div class="pdfv" id="pdfv" role="dialog" aria-modal="true" aria-label="しおり">
+  <div class="pvhead">
+    <div class="pvtop"><b>しおり</b><span class="hint" id="pvInfo"></span><button class="icon" id="pvClose" type="button" aria-label="閉じる"></button></div>
+    <div class="pvbar"><select id="pvJump" aria-label="ページへ移動"></select><button class="btn" id="pvOut" type="button" aria-label="縮小">－</button><button class="btn" id="pvIn" type="button" aria-label="拡大">＋</button><a class="btn" href="shiori.pdf" target="_blank" rel="noopener">PDF</a></div>
+  </div>
+  <div class="pvpages" id="pvPages"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>window.__PWA=true;</script>
@@ -580,7 +606,7 @@ const saveS=()=>LS.set('settings',S);
 let toastT=0;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 
-const P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',trans:'<path d="M3 6h10M8 4v2M5 10c1.5 3 4 5 6 6M11 6c-1 4-4 8-7 9"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',exp:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
+const P={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4M7 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',trans:'<path d="M3 6h10M8 4v2M5 10c1.5 3 4 5 6 6M11 6c-1 4-4 8-7 9"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>',sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',exp:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------- itinerary (しおりより) ---------- */
@@ -692,7 +718,7 @@ function renderDay(){
     const mine=it.bus&&S.bus&&it.bus.includes(+S.bus);
     return `<li class="it ${cls}" id="it-${it.di}-${it.ii}"><div class="tm${it.t?'':' dot'}">${esc(it.t)}${it.c?`<small>${esc(it.c)}</small>`:''}</div><div><h3>${esc(it.title)}${mine?'<span class="mytag">担当号車</span>':''}</h3>${it.pl?`<div class="pl">${esc(it.pl)}</div>`:''}${it.n?`<ul>${it.n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${rows}${it.pts?`<button class="btn maplink" type="button" data-mapgo="${it.di}:${it.pts[0]}">${ic('pin')}地図で見る</button>`:''}</div></li>`;
   }).join('');
-  $('#dayView').innerHTML=`<div class="dayhead"><h2>${selDay+1}日目　${esc(dLab(D))}</h2><div class="area">${esc(D.area)}</div></div><dl class="meta"><dt>食事</dt><dd>${esc(D.meals)}</dd><dt>宿泊</dt><dd>${esc(D.stay)}</dd></dl>${dayWxHTML(selDay)}<ol class="tl">${items}</ol>`;
+  $('#dayView').innerHTML=`<div class="dayhead"><h2>${selDay+1}日目　${esc(dLab(D))}</h2><div class="area">${esc(D.area)}</div><button class="btn pvlink" type="button" data-pv="${PVDAY[selDay]}">${ic('book')}しおりで見る（${PVDAY[selDay]}ページ）</button></div><dl class="meta"><dt>食事</dt><dd>${esc(D.meals)}</dd><dt>宿泊</dt><dd>${esc(D.stay)}</dd></dl>${dayWxHTML(selDay)}<ol class="tl">${items}</ol>`;
 }
 function pickDay(){const st=state();selDay=st.done?5:st.cur?st.cur.di:st.next?st.next.di:0}
 
@@ -1264,6 +1290,45 @@ function renderWxSheet(){
 function renderWx(){renderWxRow();if(!$('#v-schedule').hidden)renderDay();if($('#wxSheet').classList.contains('on'))renderWxSheet()}
 function openWx(k){wxLoc=k||wxNowLoc();renderWxSheet();$('#wxSheet').classList.add('on');$('#wxClose').focus();wxFetch(false)}
 
+/* ---------- しおりPDF (PDF.js) ---------- */
+const PVDAY=[6,7,7,8,9,10];
+const PVLAB={1:'表紙',2:'目次',3:'目的・期間・集合・滞在先・連絡先',4:'成田空港 集合場所',5:'全体行程表',6:'1日目 12/5',7:'2・3日目 12/6・12/7',8:'4日目 12/8',9:'5日目 12/9',10:'6日目 12/10',11:'持ち物チェックリスト',12:'注意事項',13:'バス座席表 12/6（1）',14:'バス座席表 12/6（2）',15:'バス座席表 12/6（3）',16:'バス座席表 12/8（1）',17:'バス座席表 12/8（2）',18:'バス座席表 12/8（3）',19:'バス座席表 12/9（1）',20:'バス座席表 12/9（2）',21:'バス座席表 12/9（3）',22:'ホテル部屋割（男子）',23:'ホテル部屋割（女子）',24:'大学見学 班編成 12/8',25:'テーマパーク振り分け 12/9',26:'ファームステイ先メンバー表',27:'男子ファームのリスト（1）',28:'男子ファームのリスト（2）',29:'女子ファームのリスト（1）',30:'女子ファームのリスト（2）',31:'班別自主研修 12/9',32:'禁止のサイン・現地情報',33:'ホテルの案内',34:'テーマパークの案内',35:'英会話（Useful language）',36:'名簿'};
+const PV={doc:null,sizes:null,zoom:1,obs:null,laid:false,W:0};const ZOOMS=[1,1.5,2,3];
+let PDFJS=null;
+async function pdfLib(){if(PDFJS)return PDFJS;const m=await import(new URL('pdf.min.mjs',location.href).href);m.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.mjs',location.href).href;PDFJS=m;return m}
+async function openShiori(page){
+  $('#pdfv').classList.add('on');document.body.style.overflow='hidden';
+  try{
+    if(!PV.doc){$('#pvPages').innerHTML='<p class="pvmsg">しおりを読み込んでいます…</p>';const L=await pdfLib();const r=await fetch('shiori.pdf');if(!r.ok)throw 0;const buf=await r.arrayBuffer();PV.doc=await L.getDocument({data:buf,isEvalSupported:false,wasmUrl:new URL('./',location.href).href}).promise}
+    if(!PV.laid)await layoutPV();
+    if(page)jumpPV(page);
+  }catch(e){$('#pvPages').innerHTML='<p class="pvmsg">しおりを開けませんでした。<br>電波のある所で一度開くと、その後は電波なしでも見られます。<br><a href="shiori.pdf" target="_blank" rel="noopener">PDFを直接開く</a></p>'}
+}
+function closeShiori(){$('#pdfv').classList.remove('on');document.body.style.overflow='';if(PV.obs)PV.obs.disconnect();$('#pvPages').innerHTML='';PV.laid=false}
+async function layoutPV(keep){
+  const box=$('#pvPages');
+  if(!PV.sizes){PV.sizes=[];for(let i=1;i<=PV.doc.numPages;i++){const pg=await PV.doc.getPage(i);const v=pg.getViewport({scale:1});PV.sizes.push(v.height/v.width)}}
+  const W=Math.round(Math.min(box.clientWidth-16,900)*PV.zoom);PV.W=W;
+  if(PV.obs)PV.obs.disconnect();
+  box.innerHTML=PV.sizes.map((r,i)=>`<div class="pvpage" id="pv-${i+1}" data-p="${i+1}" style="width:${W}px;height:${Math.round(W*r)}px"><span class="pvno">${i+1} / ${PV.sizes.length}</span></div>`).join('');
+  PV.obs=new IntersectionObserver(es=>{for(const en of es){const el=en.target;if(en.isIntersecting)drawPV(el);else if(el.dataset.drawn){const c=el.querySelector('canvas');if(c){c.width=0;c.height=0;c.remove()}delete el.dataset.drawn}}},{root:box,rootMargin:'800px 0px'});
+  box.querySelectorAll('.pvpage').forEach(el=>PV.obs.observe(el));
+  $('#pvJump').innerHTML=PV.sizes.map((r,i)=>`<option value="${i+1}">${i+1}ページ　${esc(PVLAB[i+1]||'')}</option>`).join('');
+  $('#pvInfo').textContent=`全${PV.sizes.length}ページ・${Math.round(PV.zoom*100)}%`;
+  PV.laid=true;if(keep)jumpPV(keep);
+}
+async function drawPV(el){
+  if(el.dataset.drawn)return;el.dataset.drawn='1';
+  const W=PV.W,pg=await PV.doc.getPage(+el.dataset.p),v1=pg.getViewport({scale:1});
+  let sc=W/v1.width*Math.min(window.devicePixelRatio||1,2);const area=v1.width*v1.height*sc*sc;if(area>12e6)sc*=Math.sqrt(12e6/area);
+  const v=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);c.style.width=W+'px';c.style.height=Math.round(W*v1.height/v1.width)+'px';
+  if(!el.dataset.drawn||W!==PV.W)return;el.appendChild(c);
+  try{await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}catch(e){c.remove();if(el.isConnected)delete el.dataset.drawn}
+}
+function curPV(){const box=$('#pvPages');for(const el of box.querySelectorAll('.pvpage'))if(el.offsetTop+el.offsetHeight>box.scrollTop+40)return +el.dataset.p;return 1}
+function jumpPV(n){const el=document.getElementById('pv-'+n);if(el){$('#pvPages').scrollTop=el.offsetTop-8;$('#pvJump').value=String(n)}}
+function zoomPV(d){if(!PV.doc)return;const i=Math.max(0,Math.min(ZOOMS.length-1,ZOOMS.indexOf(PV.zoom)+d));if(ZOOMS[i]===PV.zoom)return;const keep=curPV();PV.zoom=ZOOMS[i];layoutPV(keep)}
+
 /* ---------- routing & tabs ---------- */
 const VIEWS=[['schedule','行程','cal'],['map','地図','pin'],['phrases','会話','chat'],['translate','翻訳','trans'],['camera','カメラ','cam'],['emergency','緊急','sos']];
 $('#tabs').innerHTML=VIEWS.map(([k,n,i])=>`<a href="#${k}" data-v="${k}"${k==='emergency'?' class="sos"':''}>${ic(i)}<span>${n}</span></a>`).join('');
@@ -1291,6 +1356,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.copy!=null){const v=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));else toast('コピーできませんでした');return}
   if(t.dataset.day!=null){selDay=+t.dataset.day;renderChips();renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;return}
   if(t.dataset.jump!=null){const [d,i]=t.dataset.jump.split('-').map(Number);selDay=d;renderChips(true);renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;const el=document.getElementById(`it-${d}-${i}`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}
+  if(t.dataset.pv!=null){openShiori(+t.dataset.pv);return}
   if(t.id==='wxRow'){openWx(t.dataset.wxl);return}
   if(t.dataset.wxopen!=null){openWx(t.dataset.wxl);return}
   if(t.dataset.wxl!=null&&t.closest('#wxSeg')){wxLoc=t.dataset.wxl;renderWxSheet();return}
@@ -1320,10 +1386,16 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='numIn')numConv
 $('#fsClose').addEventListener('click',()=>{hideFs();if(dir==='ej'&&!$('#v-translate').hidden)$('#src').focus()});
 $('#fsSay').addEventListener('click',()=>speak($('#fsSay').dataset.text||'',null));
 $('#showHelp').addEventListener('click',()=>show(HELP_EN(),HELP_JA));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideFs();closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideFs();closeSheet();if($('#pdfv').classList.contains('on'))closeShiori()}});
 $('#cAdd').addEventListener('click',()=>{const n=$('#cName').value.trim(),d=$('#cNum').value.trim();if(!n||!d){toast('名前と番号を入れてください');return}MYC.push({n,d});LS.set('contacts',MYC);$('#cName').value='';$('#cNum').value='';renderContacts();toast('追加しました')});
 $('#saveDay').addEventListener('click',dayImage);
 $('#locBtn').addEventListener('click',geoStart);
+$('#openShiori').addEventListener('click',()=>openShiori());
+$('#pvClose').addEventListener('click',closeShiori);
+$('#pvIn').addEventListener('click',()=>zoomPV(1));
+$('#pvOut').addEventListener('click',()=>zoomPV(-1));
+$('#pvJump').addEventListener('change',e=>jumpPV(+e.target.value));
+$('#pvPages').addEventListener('scroll',()=>{clearTimeout(PV.st);PV.st=setTimeout(()=>{if(PV.laid)$('#pvJump').value=String(curPV())},150)},{passive:true});
 $('#wxClose').addEventListener('click',()=>$('#wxSheet').classList.remove('on'));
 $('#wxSheet').addEventListener('click',e=>{if(e.target.id==='wxSheet')$('#wxSheet').classList.remove('on')});
 $('#wxRefresh').addEventListener('click',()=>wxFetch(true));
@@ -1347,7 +1419,7 @@ function net(){const on=navigator.onLine!==false;$('#net').textContent=on?'オ�
 addEventListener('online',()=>{net();wxFetch(false)});addEventListener('offline',net);
 
 /* ---------- start ---------- */
-$('#setBtn').innerHTML=ic('gear');$('#wxClose').innerHTML=ic('x');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
+$('#setBtn').innerHTML=ic('gear');$('#openShiori').innerHTML=ic('book')+'しおり（PDF・全ページ）を開く';$('#pvClose').innerHTML=ic('x');$('#wxClose').innerHTML=ic('x');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
 $('#mic').innerHTML=ic('mic')+'話す';
 $('#fsSay').innerHTML=ic('spk')+'読み上げる';
 $('#saveSOS').innerHTML=ic('dl')+'緊急カードを画像で保存';

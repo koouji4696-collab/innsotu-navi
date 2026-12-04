@@ -1,6 +1,6 @@
 // 引率ナビ service worker: keeps the app usable without a network.
-const V='inso-navi-v5-2026-12-04';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./leaflet.js','./leaflet.css'];
+const V='inso-navi-v6-2026-12-04';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./leaflet.js','./leaflet.css','./shiori.pdf','./pdf.min.mjs','./pdf.worker.min.mjs','./jbig2.wasm','./jbig2_nowasm_fallback.js'];
 const T='inso-navi-tiles';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==T).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
