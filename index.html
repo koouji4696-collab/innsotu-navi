@@ -327,6 +327,13 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
 .pvmsg{color:#fff;text-align:center;padding:40px 16px;line-height:1.7}
 .pvmsg a{color:#ffd9c7}
 .pvlink{margin-top:8px;min-height:44px;font-size:14px;padding:0 12px}
+.fxrate{background:var(--soft);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.fxbig{font-weight:700;font-size:20px}
+.fxbig .en{font-family:Lexend,sans-serif;font-size:28px;color:var(--sea)}
+.fxrate .hint{margin:2px 0 0}
+.fxq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 12px}
+.fxq div{background:var(--sand);border-radius:10px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.fxq b{font-family:Lexend,sans-serif}
 /* overlays */
 .fs{position:fixed;inset:0;z-index:60;background:#fff;color:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 16px)}
 .fs.on{display:flex}
@@ -386,11 +393,15 @@ body.hasbar[data-view=phrases] main{padding-bottom:calc(200px + env(safe-area-in
     <p><b>復路</b>　QF61 ブリスベン 9:20発 → 成田 17:30着（約9時間）</p>
     <p><b>時差</b>　ブリスベンは日本より1時間進んでいます（クイーンズランド州は夏時間なし）。</p>
   </div></details>
-  <details class="info"><summary>お金・円換算</summary><div class="body">
+  <details class="info" id="fxBox"><summary id="fxSum">両替・為替</summary><div class="body">
+    <div class="fxrate"><div class="fxbig">1 A$ ＝ <span id="rateShow" class="en"></span> 円</div><div class="hint" id="rateNote"></div></div>
+    <button class="btn pri" id="rateUpd" type="button">最新のレートに更新</button>
     <div class="fx"><label for="aud">A$</label><input id="aud" type="number" inputmode="decimal" step="0.01" value="20"><span>＝</span><output id="jpyOut" for="aud"></output></div>
-    <div class="fx"><label for="jpy">円</label><input id="jpy" type="number" inputmode="numeric" step="1" value="1000"><span>＝</span><output id="audOut" for="jpy"></output></div>
-    <div class="fx"><label for="rate">1 A$ ＝</label><input id="rate" type="number" inputmode="decimal" step="0.1"><span>円（しおり記載の目安：約108円）</span></div>
-    <ul><li>オーストラリアは現金で買える場面が少ないので、使えるカードを持参（しおりより）。</li><li>テーマパークはタッチ決済。</li><li>12/8の昼食代は大学生から1人A$20配布。</li></ul>
+    <div class="fx"><label for="jpy">円</label><input id="jpy" type="number" inputmode="numeric" step="1" value="10000"><span>＝</span><output id="audOut" for="jpy"></output></div>
+    <div class="fxq" id="fxQuick"></div>
+    <div class="fx"><label for="rate">両替所などのレートで計算する：1 A$ ＝</label><input id="rate" type="number" inputmode="decimal" step="0.01"><span>円</span></div>
+    <ul><li>実際の両替やカード払いでは、このレートに手数料が上乗せされます（空港の両替所は特に割高）。両替所に表示された「1 A$あたりの円」を上の欄に入れると、その条件で計算できます。</li><li>オーストラリアは現金で買える場面が少ないので、使えるカードを持参（しおりより）。</li><li>テーマパークはタッチ決済。</li><li>12/8の昼食代は大学生から1人A$20配布。</li></ul>
+    <p class="hint">レート：<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>（取れない時は欧州中央銀行の参考レート）。最後に取得したレートは電波がなくても使えます。</p>
   </div></details>
   <details class="info"><summary>オーストラリアで禁止のサイン・マナー</summary><div class="body">
     <ul>
@@ -723,7 +734,34 @@ function renderDay(){
 function pickDay(){const st=state();selDay=st.done?5:st.cur?st.cur.di:st.next?st.next.di:0}
 
 /* ---------- money ---------- */
-function fx(){const r=parseFloat($('#rate').value)||S.rate||108;S.rate=r;saveS();const a=parseFloat($('#aud').value)||0,j=parseFloat($('#jpy').value)||0;$('#jpyOut').textContent=Math.round(a*r).toLocaleString('ja-JP')+'円';$('#audOut').textContent='A$'+(j/r).toFixed(2)}
+const rateNow=()=>S.rate||108;
+function fxNote(){
+  const r=rateNow();$('#rateShow').textContent=r.toFixed(2);$('#fxSum').textContent=`両替・為替（1 A$ ≈ ${r.toFixed(1)}円）`;
+  let n;if(S.rateSrc==='live'){const d=new Date(S.rateAt);n=`${S.rateFrom||'市場レート'}・${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}に更新${Date.now()-S.rateAt>2*864e5?'（2日以上前のレートです）':''}`}
+  else if(S.rateSrc==='manual')n='手で入れたレートで計算しています。「最新のレートに更新」で市場レートに戻ります。';
+  else n='しおり記載の目安です。電波のある所で「最新のレートに更新」を押してください。';
+  $('#rateNote').textContent=n;
+}
+function fx(){
+  const r=rateNow(),a=parseFloat($('#aud').value)||0,j=parseFloat($('#jpy').value)||0;
+  $('#jpyOut').textContent=Math.round(a*r).toLocaleString('ja-JP')+'円';$('#audOut').textContent='A$'+(j/r).toFixed(2);
+  $('#fxQuick').innerHTML=[5,10,20,50,100].map(x=>`<div><b>A$${x}</b> ≈ ${Math.round(x*r).toLocaleString('ja-JP')}円</div>`).join('')+[1000,5000,10000,30000].map(x=>`<div>${x.toLocaleString('ja-JP')}円 ≈ <b>A$${(x/r).toFixed(2)}</b></div>`).join('');
+  fxNote();
+}
+let fxBusy=false;
+async function fxFetch(force){
+  if(fxBusy)return;
+  if(navigator.onLine===false){if(force)toast('オフラインです。最後に取得したレートで計算しています');return}
+  if(!force&&(S.rateSrc==='manual'||(S.rateSrc==='live'&&Date.now()-S.rateAt<6*3600e3)))return;
+  fxBusy=true;const btn=$('#rateUpd');if(force){btn.disabled=true;btn.textContent='取得しています…'}
+  let rate=null,from='';
+  try{const r=await fetch('https://open.er-api.com/v6/latest/AUD');const j=await r.json();if(j&&j.result==='success'&&j.rates&&j.rates.JPY){rate=+j.rates.JPY;from='市場レート'}}catch(e){}
+  if(!rate){try{const r=await fetch('https://api.frankfurter.dev/v1/latest?base=AUD&symbols=JPY');const j=await r.json();if(j&&j.rates&&j.rates.JPY){rate=+j.rates.JPY;from=`欧州中央銀行の参考レート（${j.date}）`}}catch(e){}}
+  fxBusy=false;if(force){btn.disabled=false;btn.textContent='最新のレートに更新'}
+  if(!(rate>10&&rate<1000)){if(force)toast('レートを取得できませんでした。電波を確認してください');return}
+  S.rate=Math.round(rate*100)/100;S.rateSrc='live';S.rateAt=Date.now();S.rateFrom=from;saveS();$('#rate').value=S.rate;fx();
+  if(force)toast(`更新しました：1 A$ ＝ ${S.rate.toFixed(2)}円`);
+}
 
 /* ---------- phrases ---------- */
 const PH={
@@ -880,6 +918,7 @@ function renderPh(){
     else{
       if(x.b.length)h+='<p class="hint">絵をタップすると英文ができて読み上げます。下のバーの「見せる」で相手に大きく見せられます。</p>';
       if(cat==='num')h+=`<div class="bld"><div class="bh">数字・金額・時刻を英語で</div><div class="numrow"><input id="numIn" class="search" inputmode="decimal" placeholder="例：25　12.50　10:30" aria-label="数字・金額・時刻"><div class="seg" id="numMode" role="group" aria-label="読み方"><button type="button" data-nm="n" aria-pressed="true">数</button><button type="button" data-nm="d" aria-pressed="false">ドル</button><button type="button" data-nm="t" aria-pressed="false">時刻</button></div></div><div id="numOut"></div></div>`;
+      if(cat==='num')h+=`<button class="btn" type="button" data-gofx="1" style="margin-top:10px">円とドルを換算する（1 A$ ≈ ${rateNow().toFixed(1)}円）</button>`;
       h+=x.b.map((B,bi)=>builderHTML(x,bi)).join('');
       if(x.ans)h+=`<div class="ansbox"><div class="bh">相手に指さしてもらう</div><p class="hint">この画面を見せて、答えを指してもらいます。日本語で意味が分かります。</p><div class="atiles">${ansTiles(x.ans)}</div><button class="btn pri" type="button" data-ansfs="${x.ans}">${ic('exp')}大きくして相手に見せる</button></div>`;
       const P=x.ph.flatMap(p=>PH[p]);
@@ -911,7 +950,7 @@ function numWords(v){
   if(numMode==='d'){const [d,c0]=v.split('.');const c=c0?Math.round(+('0.'+c0)*100):0;const di=+d;if(di===0&&c)return ucf(nw(c))+' cents.';return ucf(nw(di)+(di===1?' dollar':' dollars')+(c?' and '+nw(c)+' cents':''))+'.'}
   const [i,f]=v.split('.');return ucf(nw(+i)+(f?' point '+f.split('').map(d=>ONES[+d]).join(' '):''))+'.';
 }
-function numConv(){const inp=$('#numIn');if(!inp)return;const v=inp.value.trim();const out=$('#numOut');if(!v){out.innerHTML='';return}const en=numWords(v);out.innerHTML=en?phCard(en,v+(numMode==='d'?'（オーストラリアドル）':numMode==='t'?'（時刻）':'')):'<p class="hint">数字で入れてください（時刻は 10:30 のように）</p>'}
+function numConv(){const inp=$('#numIn');if(!inp)return;const v=inp.value.trim();const out=$('#numOut');if(!v){out.innerHTML='';return}const en=numWords(v);out.innerHTML=en?phCard(en,v+(numMode==='d'?`（オーストラリアドル・約${Math.round(parseFloat(v.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^0-9.]/g,''))*rateNow()).toLocaleString('ja-JP')}円）`:numMode==='t'?'（時刻）':'')):'<p class="hint">数字で入れてください（時刻は 10:30 のように）</p>'}
 function ansFs(key,title){
   $('#ansTiles').innerHTML=ansTiles(key);$('#ansPick').textContent='';$('#ansFs').classList.add('on');$('#ansClose').focus();
 }
@@ -1356,6 +1395,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.copy!=null){const v=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'));else toast('コピーできませんでした');return}
   if(t.dataset.day!=null){selDay=+t.dataset.day;renderChips();renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;return}
   if(t.dataset.jump!=null){const [d,i]=t.dataset.jump.split('-').map(Number);selDay=d;renderChips(true);renderDay();$('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;const el=document.getElementById(`it-${d}-${i}`);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});return}
+  if(t.dataset.gofx!=null){location.hash='schedule';setTimeout(()=>{const d=$('#fxBox');d.open=true;d.scrollIntoView({block:'start'})},80);return}
   if(t.dataset.pv!=null){openShiori(+t.dataset.pv);return}
   if(t.id==='wxRow'){openWx(t.dataset.wxl);return}
   if(t.dataset.wxopen!=null){openWx(t.dataset.wxl);return}
@@ -1402,7 +1442,9 @@ $('#wxRefresh').addEventListener('click',()=>wxFetch(true));
 $('#fitBtn').addEventListener('click',()=>{if(LM)fitMap()});
 $('#whereBtn').addEventListener('click',where);
 $('#saveSOS').addEventListener('click',sosImage);
-['aud','jpy','rate'].forEach(id=>$('#'+id).addEventListener('input',fx));
+['aud','jpy'].forEach(id=>$('#'+id).addEventListener('input',fx));
+$('#rate').addEventListener('input',()=>{const v=parseFloat($('#rate').value);if(v>0){S.rate=v;S.rateSrc='manual';saveS()}fx()});
+$('#rateUpd').addEventListener('click',()=>fxFetch(true));
 /* settings */
 function openSheet(){$('#sAccent').value=S.accent;$('#sSlow').checked=!!S.slow;$('#sBus').value=String(S.bus||0);$('#sEng').value=S.engine;showVoice();$('#sheet').classList.add('on');$('#sAccent').focus()}
 function closeSheet(){$('#sheet').classList.remove('on')}
@@ -1416,7 +1458,7 @@ $('#sEng').addEventListener('change',e=>{S.engine=e.target.value;saveS();showVoi
 $('#sTest').addEventListener('click',e=>speak("Hello! I'm a teacher from Japan. Nice to meet you.",e.currentTarget));
 /* online status */
 function net(){const on=navigator.onLine!==false;$('#net').textContent=on?'オンライン':'オフライン';$('#net').classList.toggle('off',!on)}
-addEventListener('online',()=>{net();wxFetch(false)});addEventListener('offline',net);
+addEventListener('online',()=>{net();wxFetch(false);fxFetch(false)});addEventListener('offline',net);
 
 /* ---------- start ---------- */
 $('#setBtn').innerHTML=ic('gear');$('#openShiori').innerHTML=ic('book')+'しおり（PDF・全ページ）を開く';$('#pvClose').innerHTML=ic('x');$('#wxClose').innerHTML=ic('x');$('#sbShow').innerHTML=ic('exp');$('#sbFav').innerHTML=ic('star');
@@ -1429,7 +1471,7 @@ $('#saveDay').innerHTML=ic('dl')+`${selDay+1}日目の行程を画像で保存`;
 fx();renderCats();renderPh();syncSpeed();setDir('je');renderRecent();
 place=autoPlace();$('#s1').innerHTML=S1.map(r=>phCard(r[0],r[1])).join('');$('#s3').innerHTML=S3.map(r=>phCard(r[0],r[1])).join('');$('#s4').innerHTML=S4.map(r=>phCard(r[0],r[1])).join('');renderPlace();renderContacts();
 net();route();addEventListener('hashchange',route);
-renderWxRow();wxFetch(false);setInterval(()=>wxFetch(false),30*60e3);
+renderWxRow();wxFetch(false);fxFetch(false);setInterval(()=>{wxFetch(false);fxFetch(false)},30*60e3);
 if(window.__PWA){const sa=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);const pl=$('#pwaLine');pl.hidden=false;pl.innerHTML=sa?'<b>ホーム画面から開いています。</b>電波がなくても、このアイコンから開けます。':'<b>ホーム画面に追加しておくと</b>、電波がなくてもアイコンから開けます（Safariの共有ボタン →「ホーム画面に追加」）。'}
 setInterval(()=>{renderBoard();renderWxRow();if(!$('#v-schedule').hidden&&!document.hidden){const st=state();const curId=st.cur?`it-${st.cur.di}-${st.cur.ii}`:'';const el=document.querySelector('.it.cur');if((el&&el.id)!==curId&&st.cur&&st.cur.di===selDay)renderDay()}},20000);
 }
